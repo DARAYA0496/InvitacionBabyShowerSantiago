@@ -11,18 +11,18 @@ export default function SavannahParticles({ burstCount }) {
 
     const cx = window.innerWidth / 2;
     const cy = window.innerHeight / 2;
-    const colors = ['#B58E43', '#E3CCA9', '#B6773D', '#AA4420', '#284B32'];
+    const colors = ['#FCEB34', '#FA9612', '#F65403', '#B83E04', '#4A8F3C'];
 
-    for (let i = 0; i < 24; i += 1) {
-      const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.3;
-      const speed = Math.random() * 2.6 + 1.1;
+    for (let i = 0; i < 28; i += 1) {
+      const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.3;
+      const speed = Math.random() * 2.8 + 1.2;
       burstQueueRef.current.push({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 0.6,
-        r: Math.random() * 2.8 + 1.4,
-        alpha: 0.9,
+        vy: Math.sin(angle) * speed - 0.7,
+        r: Math.random() * 3 + 1.4,
+        alpha: 0.92,
         decay: Math.random() * 0.014 + 0.01,
         color: colors[i % colors.length],
       });
@@ -38,19 +38,19 @@ export default function SavannahParticles({ burstCount }) {
     let particles = [];
     let rafId = null;
 
-    const palette = ['#B58E43', '#B6773D', '#E3CCA9', '#AA4420'];
+    const palette = ['#FA9612', '#FCEB34', '#F65403', '#B83E04'];
 
     const init = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const count = Math.min(34, Math.floor(window.innerWidth / 38));
+      const count = Math.min(36, Math.floor(window.innerWidth / 36));
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        r: Math.random() * 2.2 + 0.8,
-        vy: -(Math.random() * 0.25 + 0.08),
-        vx: (Math.random() - 0.5) * 0.2,
-        alpha: Math.random() * 0.45 + 0.15,
+        r: Math.random() * 2.4 + 0.9,
+        vy: -(Math.random() * 0.28 + 0.09),
+        vx: (Math.random() - 0.5) * 0.22,
+        alpha: Math.random() * 0.45 + 0.16,
         color: palette[Math.floor(Math.random() * palette.length)],
       }));
     };

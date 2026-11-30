@@ -9,6 +9,12 @@ export const INVITATION_CONFIG = {
   venueName: 'Jardín La Sabana · Salón Acacia',
   venueAddress: 'Av. del Bosque 450, Col. Las Palmas',
   mapsUrl: 'https://maps.google.com/?q=Jardin+La+Sabana',
+  videoId: 'lhGO6SM5yQ4',
+  images: {
+    hero: '/assets/rey leon.jpg',
+    presentation: '/assets/presentacion leon.jpg',
+    hakunaMatata: '/assets/reyleoncontimony pumba.jpg',
+  },
 };
 
 /**

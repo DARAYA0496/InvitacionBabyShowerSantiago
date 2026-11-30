@@ -47,37 +47,39 @@ export default function EnvelopeStage({
       aria-label="Sobre de invitación interactivo"
       aria-hidden={hidden}
     >
+      {/* Horizonte vibrante de la sabana al amanecer */}
       <div className="savannah-horizon" aria-hidden="true">
         <svg viewBox="0 0 1440 260" preserveAspectRatio="none" fill="none">
-          <circle cx="720" cy="220" r="145" fill="url(#sunGlow)" opacity="0.45" />
+          <circle cx="720" cy="215" r="165" fill="url(#lionKingSun)" opacity="0.68" />
           <path
             d="M0 215 Q 240 185 480 208 T 960 198 T 1440 212 L 1440 260 L 0 260 Z"
-            fill="#D2BC9C"
-            opacity="0.45"
+            fill="#FA9612"
+            opacity="0.28"
           />
           <path
             d="M0 232 Q 360 205 720 226 T 1440 222 L 1440 260 L 0 260 Z"
-            fill="#B6773D"
-            opacity="0.22"
+            fill="#B83E04"
+            opacity="0.26"
           />
           <path
             d="M1080 224 L1155 186 L1245 182 L1275 198 L1215 206 L1230 228 Z"
-            fill="#6E402A"
-            opacity="0.22"
+            fill="#6B160C"
+            opacity="0.34"
           />
           <path
             d="M225 224 L228 190 M228 190 Q200 185 182 188 M228 190 Q254 184 274 187"
-            stroke="#6E402A"
+            stroke="#6B160C"
             strokeWidth="3"
             strokeLinecap="round"
-            opacity="0.24"
+            opacity="0.35"
           />
-          <ellipse cx="228" cy="182" rx="52" ry="11" fill="#284B32" opacity="0.24" />
+          <ellipse cx="228" cy="182" rx="52" ry="11" fill="#2E6F36" opacity="0.36" />
           <defs>
-            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#B58E43" stopOpacity="0.7" />
-              <stop offset="65%" stopColor="#B6773D" stopOpacity="0.2" />
-              <stop offset="100%" stopColor="#F1E6D8" stopOpacity="0" />
+            <radialGradient id="lionKingSun" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FCEB34" stopOpacity="0.88" />
+              <stop offset="48%" stopColor="#FA9612" stopOpacity="0.45" />
+              <stop offset="80%" stopColor="#F65403" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#FFF8EA" stopOpacity="0" />
             </radialGradient>
           </defs>
         </svg>
@@ -115,7 +117,7 @@ export default function EnvelopeStage({
               <p className="card-mini-title">{babyName}</p>
               <div className="card-mini-divider">
                 <span />
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="#B58E43">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#FA9612">
                   <path d="M12 2L14.4 8.2L21 9L16 13.4L17.5 20L12 16.6L6.5 20L8 13.4L3 9L9.6 8.2L12 2Z" />
                 </svg>
                 <span />
@@ -142,20 +144,20 @@ export default function EnvelopeStage({
             <svg className="wax-seal-emblem" viewBox="0 0 64 64" fill="none">
               <path
                 d="M16 41L13 23L24 31L32 19L40 31L51 23L48 41H16Z"
-                stroke="#F1E6D8"
+                stroke="#FCEB34"
                 strokeWidth="2.4"
                 strokeLinejoin="round"
-                fill="rgba(241,230,216,0.14)"
+                fill="rgba(252,235,52,0.18)"
               />
-              <circle cx="13" cy="21" r="2.2" fill="#F1E6D8" />
-              <circle cx="32" cy="17" r="2.6" fill="#F1E6D8" />
-              <circle cx="51" cy="21" r="2.2" fill="#F1E6D8" />
+              <circle cx="13" cy="21" r="2.2" fill="#FCEB34" />
+              <circle cx="32" cy="17" r="2.6" fill="#FCEB34" />
+              <circle cx="51" cy="21" r="2.2" fill="#FCEB34" />
               <line
                 x1="17"
                 y1="46"
                 x2="47"
                 y2="46"
-                stroke="#F1E6D8"
+                stroke="#FCEB34"
                 strokeWidth="2.2"
                 strokeLinecap="round"
               />

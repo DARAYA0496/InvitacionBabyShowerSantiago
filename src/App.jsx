@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { INVITATION_CONFIG } from './config/invitationConfig';
 import { getGuestFromUrl } from './utils/guestFromUrl';
 import { playGentleChime } from './utils/sound';
+import JungleBackdrop from './components/JungleBackdrop';
 import SavannahParticles from './components/SavannahParticles';
 import FloatingControls from './components/FloatingControls';
 import EnvelopeStage from './components/EnvelopeStage';
@@ -40,19 +41,16 @@ export default function App() {
     timersRef.current.push(id);
   }, []);
 
-  // Título dinámico del documento según el bebé y el invitado de la URL
   useEffect(() => {
     const base = `Baby Shower de ${INVITATION_CONFIG.babyName} · El Rey León`;
     document.title = guest.isPersonalized ? `${guest.name} · ${base}` : base;
   }, [guest]);
 
-  // Bloqueo de scroll mientras el sobre está cerrado
   useEffect(() => {
     document.body.classList.toggle('locked', !invitationVisible);
     return () => document.body.classList.remove('locked');
   }, [invitationVisible]);
 
-  // Revelado suave de secciones al hacer scroll
   useEffect(() => {
     if (!invitationVisible) {
       document.querySelectorAll('.reveal-item').forEach((el) => {
@@ -75,7 +73,6 @@ export default function App() {
 
     items.forEach((item) => observer.observe(item));
 
-    // Revelar suavemente las primeras secciones al terminar la transición del sobre
     const initialTimers = items.slice(0, 2).map((el, i) =>
       setTimeout(() => el.classList.add('in-view'), 260 + i * 240)
     );
@@ -102,27 +99,27 @@ export default function App() {
       sealBroken: true,
     }));
 
-    // Paso 2: La solapa superior se abre en 3D
+    // Paso 2: La solapa superior se abre claramente hacia arriba en 3D
     schedule(() => {
       setEnvelopeState((prev) => ({ ...prev, flapOpen: true }));
-    }, 380);
+    }, 420);
 
-    // Paso 3: A mitad de la apertura, la solapa pasa detrás de la tarjeta
+    // Paso 3: Cuando la solapa supera los 90°, pasa detrás de la tarjeta
     schedule(() => {
       setEnvelopeState((prev) => ({ ...prev, flapBehind: true }));
-    }, 920);
+    }, 1000);
 
-    // Paso 4: La tarjeta interior se desliza suavemente hacia arriba
+    // Paso 4: La tarjeta interior se desliza hacia arriba saliendo del sobre
     schedule(() => {
       setEnvelopeState((prev) => ({ ...prev, cardRising: true }));
-    }, 1100);
+    }, 1250);
 
     // Paso 5: Fundido cruzado suave hacia la invitación completa
     schedule(() => {
       setEnvelopeState((prev) => ({ ...prev, fadingOut: true }));
       setInvitationVisible(true);
       window.scrollTo({ top: 0, behavior: 'instant' });
-    }, 2150);
+    }, 2550);
 
     // Paso 6: Ocultar escena del sobre y mostrar controles flotantes
     schedule(() => {
@@ -130,7 +127,7 @@ export default function App() {
       setControlsVisible(true);
       isAnimatingRef.current = false;
       isOpenedRef.current = true;
-    }, 3200);
+    }, 3600);
   }, [schedule, soundEnabled]);
 
   const handleReplayEnvelope = useCallback(() => {
@@ -146,6 +143,7 @@ export default function App() {
 
   return (
     <>
+      <JungleBackdrop />
       <SavannahParticles burstCount={burstCount} />
 
       <FloatingControls
