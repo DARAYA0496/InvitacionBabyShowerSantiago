@@ -1,18 +1,65 @@
-import { downloadCalendarFile } from "../utils/calendar";
+import { useRef } from 'react';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { downloadCalendarFile } from '../utils/calendar';
+
+const SILK_EASE = [0.22, 1, 0.36, 1];
 
 export default function EventDetails({ config }) {
+  const plaqueRef = useRef(null);
+  const { scrollYProgress: plaqueScroll } = useScroll({
+    target: plaqueRef,
+    offset: ['start 96%', 'start 70%'],
+  });
+  const smoothPlaque = useSpring(plaqueScroll, {
+    stiffness: 115,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
+  // Scroll Morphing para la placa real del lugar
+  const plaqueScale = useTransform(smoothPlaque, [0, 1], [0.85, 1]);
+  const plaqueY = useTransform(smoothPlaque, [0, 1], [54, 0]);
+  const plaqueOpacity = useTransform(smoothPlaque, [0, 0.45, 1], [0.22, 0.9, 1]);
+
   return (
     <section
-      className="inv-section details-section reveal-item"
+      className="inv-section details-section"
       aria-label="Detalles del evento"
     >
-      <p className="inv-kicker">Acompáñanos a celebrar</p>
-      <h2 className="section-heading">¿Cuándo y Dónde?</h2>
+      <motion.p
+        className="inv-kicker"
+        initial={{ opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.45 }}
+        transition={{ duration: 0.62, ease: SILK_EASE }}
+      >
+        Acompáñanos a celebrar
+      </motion.p>
+      <motion.h2
+        className="section-heading"
+        initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
+        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        viewport={{ once: true, amount: 0.45 }}
+        transition={{ duration: 0.72, delay: 0.08, ease: SILK_EASE }}
+      >
+        ¿Cuándo y Dónde?
+      </motion.h2>
 
-      {/* Banda editorial de Fecha y Hora sin fondos blancos */}
+      {/* Banda editorial de Fecha y Hora con entrada convergente */}
       <div className="savannah-schedule-band">
-        <div className="schedule-col">
-          <div className="schedule-medallion" aria-hidden="true">
+        <motion.div
+          className="schedule-col"
+          initial={{ opacity: 0, x: -46, scale: 0.92 }}
+          whileInView={{ opacity: 1, x: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ type: 'spring', stiffness: 115, damping: 15 }}
+        >
+          <motion.div
+            className="schedule-medallion"
+            aria-hidden="true"
+            whileHover={{ scale: 1.12, rotate: -10 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+          >
             <svg
               width="22"
               height="22"
@@ -28,20 +75,44 @@ export default function EventDetails({ config }) {
               <line x1="8" y1="2" x2="8" y2="6" />
               <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
-          </div>
+          </motion.div>
           <span className="schedule-label">Fecha</span>
           <p className="schedule-primary">{config.eventDateDisplay}</p>
           <p className="schedule-secondary">{config.eventYearDisplay}</p>
-        </div>
+        </motion.div>
 
-        <div className="schedule-divider" aria-hidden="true">
+        <motion.div
+          className="schedule-divider"
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 0.4 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.72, delay: 0.1, ease: SILK_EASE }}
+        >
           <span className="schedule-divider-line" />
-          <span className="schedule-divider-gem" />
+          <motion.span
+            className="schedule-divider-gem"
+            initial={{ rotate: 45 }}
+            whileInView={{ rotate: 405 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 1.05, delay: 0.14, ease: SILK_EASE }}
+          />
           <span className="schedule-divider-line" />
-        </div>
+        </motion.div>
 
-        <div className="schedule-col">
-          <div className="schedule-medallion" aria-hidden="true">
+        <motion.div
+          className="schedule-col"
+          initial={{ opacity: 0, x: 46, scale: 0.92 }}
+          whileInView={{ opacity: 1, x: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ type: 'spring', stiffness: 115, damping: 15, delay: 0.08 }}
+        >
+          <motion.div
+            className="schedule-medallion"
+            aria-hidden="true"
+            whileHover={{ scale: 1.12, rotate: 10 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+          >
             <svg
               width="22"
               height="22"
@@ -55,16 +126,31 @@ export default function EventDetails({ config }) {
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
-          </div>
+          </motion.div>
           <span className="schedule-label">Hora</span>
           <p className="schedule-primary">{config.eventTimeDisplay}</p>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Placa real de Lugar en caoba, óxido, ámbar y amarillo sol */}
-      <div className="savannah-venue-plaque">
+      {/* Placa real de Lugar con Scroll Morphing e interacción táctil */}
+      <motion.div
+        ref={plaqueRef}
+        className="savannah-venue-plaque"
+        style={{
+          scale: plaqueScale,
+          y: plaqueY,
+          opacity: plaqueOpacity,
+        }}
+      >
         <div className="venue-plaque-inner">
-          <div className="venue-pin-badge" aria-hidden="true">
+          <motion.div
+            className="venue-pin-badge"
+            aria-hidden="true"
+            initial={{ y: -8, scale: 0.85 }}
+            whileInView={{ y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 14 }}
+          >
             <svg
               width="22"
               height="22"
@@ -78,17 +164,20 @@ export default function EventDetails({ config }) {
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
               <circle cx="12" cy="10" r="3" />
             </svg>
-          </div>
+          </motion.div>
           <span className="venue-label">Lugar del Encuentro</span>
           <p className="venue-name">{config.venueName}</p>
           <p className="venue-address">{config.venueAddress}</p>
 
           <div className="detail-actions">
-            <a
+            <motion.a
               className="btn btn-sun"
               href={config.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
+              whileHover={{ scale: 1.04, y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 18 }}
             >
               <svg
                 width="16"
@@ -103,11 +192,14 @@ export default function EventDetails({ config }) {
                 <polygon points="3 11 22 2 13 21 11 13 3 11" />
               </svg>
               Ver ubicación
-            </a>
-            <button
+            </motion.a>
+            <motion.button
               type="button"
               className="btn btn-amber-outline"
               onClick={() => downloadCalendarFile(config)}
+              whileHover={{ scale: 1.04, y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 18 }}
             >
               <svg
                 width="16"
@@ -124,10 +216,10 @@ export default function EventDetails({ config }) {
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
               Guardar en calendario
-            </button>
+            </motion.button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

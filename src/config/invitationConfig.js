@@ -9,6 +9,7 @@ export const INVITATION_CONFIG = {
   venueName: "Casa Toyopán",
   venueAddress: "Santa Elena · San Isidro · Heredia",
   mapsUrl: "https://maps.app.goo.gl/8LUCAaUAZg4Go2JR6",
+  envelopeAudioSrc: "/assets/Ciclo sin fin.mpeg",
   videoSrc: "/assets/El Rey Leon Full HD _Hakuna Matata_.mp4",
   videoStartSeconds: 0,
   videoSkipFromSeconds: 32,

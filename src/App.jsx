@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
 import { INVITATION_CONFIG } from './config/invitationConfig';
 import { getGuestFromUrl } from './utils/guestFromUrl';
 import { playGentleChime } from './utils/sound';
@@ -25,11 +26,21 @@ export default function App() {
   const [invitationVisible, setInvitationVisible] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [envelopeAudioBlocked, setEnvelopeAudioBlocked] = useState(false);
   const [burstCount, setBurstCount] = useState(0);
 
   const isAnimatingRef = useRef(false);
   const isOpenedRef = useRef(false);
   const timersRef = useRef([]);
+  const envelopeAudioRef = useRef(null);
+  const fadeIntervalRef = useRef(null);
+
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => clearTimeout(id));
@@ -51,43 +62,110 @@ export default function App() {
     return () => document.body.classList.remove('locked');
   }, [invitationVisible]);
 
+  const stopEnvelopeAudio = useCallback((fadeMs = 650) => {
+    if (fadeIntervalRef.current) {
+      clearInterval(fadeIntervalRef.current);
+      fadeIntervalRef.current = null;
+    }
+    const audio = envelopeAudioRef.current;
+    if (!audio) return;
+
+    if (audio.paused || fadeMs <= 0) {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.volume = 1;
+      setEnvelopeAudioBlocked(false);
+      return;
+    }
+
+    const startVol = audio.volume;
+    const steps = 14;
+    const stepMs = Math.max(20, Math.floor(fadeMs / steps));
+    let currentStep = 0;
+
+    fadeIntervalRef.current = setInterval(() => {
+      currentStep += 1;
+      const nextVol = Math.max(0, startVol * (1 - currentStep / steps));
+      audio.volume = nextVol;
+      if (currentStep >= steps) {
+        clearInterval(fadeIntervalRef.current);
+        fadeIntervalRef.current = null;
+        audio.pause();
+        audio.currentTime = 0;
+        audio.volume = 1;
+      }
+    }, stepMs);
+    setEnvelopeAudioBlocked(false);
+  }, []);
+
+  const playEnvelopeAudio = useCallback(async () => {
+    const audio = envelopeAudioRef.current;
+    if (!audio || isAnimatingRef.current || isOpenedRef.current) return;
+    if (fadeIntervalRef.current) {
+      clearInterval(fadeIntervalRef.current);
+      fadeIntervalRef.current = null;
+    }
+    try {
+      audio.volume = 1;
+      await audio.play();
+      setEnvelopeAudioBlocked(false);
+    } catch {
+      setEnvelopeAudioBlocked(true);
+    }
+  }, []);
+
+  // Reproducir "Ciclo sin fin" automáticamente mientras el sobre está cerrado
   useEffect(() => {
-    if (!invitationVisible) {
-      document.querySelectorAll('.reveal-item').forEach((el) => {
-        el.classList.remove('in-view');
-      });
+    const shouldPlayEnvelopeSong =
+      !envelopeState.isOpening && !invitationVisible && soundEnabled;
+
+    if (!shouldPlayEnvelopeSong) {
+      stopEnvelopeAudio(envelopeState.isOpening ? 650 : 0);
       return undefined;
     }
 
-    const items = Array.from(document.querySelectorAll('.reveal-item'));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-          }
-        });
-      },
-      { threshold: 0.14 }
-    );
+    playEnvelopeAudio();
 
-    items.forEach((item) => observer.observe(item));
+    // Si el navegador bloqueó el autoplay inicial, iniciar al primer toque fuera del sobre
+    const unlockOnGesture = (e) => {
+      if (isAnimatingRef.current || isOpenedRef.current) return;
+      if (e.target && e.target.closest && e.target.closest('#envelope-trigger')) {
+        return;
+      }
+      playEnvelopeAudio();
+    };
 
-    const initialTimers = items.slice(0, 2).map((el, i) =>
-      setTimeout(() => el.classList.add('in-view'), 260 + i * 240)
-    );
+    window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+    window.addEventListener('keydown', unlockOnGesture);
 
     return () => {
-      observer.disconnect();
-      initialTimers.forEach((id) => clearTimeout(id));
+      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('keydown', unlockOnGesture);
     };
-  }, [invitationVisible]);
+  }, [
+    envelopeState.isOpening,
+    invitationVisible,
+    soundEnabled,
+    playEnvelopeAudio,
+    stopEnvelopeAudio,
+  ]);
 
-  useEffect(() => () => clearTimers(), [clearTimers]);
+  useEffect(
+    () => () => {
+      clearTimers();
+      if (fadeIntervalRef.current) {
+        clearInterval(fadeIntervalRef.current);
+      }
+    },
+    [clearTimers]
+  );
 
   const handleOpenEnvelope = useCallback(() => {
     if (isAnimatingRef.current || isOpenedRef.current) return;
     isAnimatingRef.current = true;
+
+    // Detener suavemente la canción del sobre para dar paso al audio del video
+    stopEnvelopeAudio(650);
 
     playGentleChime(soundEnabled);
     setBurstCount((c) => c + 1);
@@ -128,7 +206,7 @@ export default function App() {
       isAnimatingRef.current = false;
       isOpenedRef.current = true;
     }, 3600);
-  }, [schedule, soundEnabled]);
+  }, [schedule, soundEnabled, stopEnvelopeAudio]);
 
   const handleReplayEnvelope = useCallback(() => {
     if (isAnimatingRef.current) return;
@@ -142,8 +220,16 @@ export default function App() {
   }, [clearTimers]);
 
   return (
-    <>
-      <JungleBackdrop />
+    <MotionConfig reducedMotion="user">
+      {invitationVisible && (
+        <motion.div
+          className="solar-scroll-progress"
+          style={{ scaleX: smoothScrollProgress }}
+          aria-hidden="true"
+        />
+      )}
+
+      <JungleBackdrop active={invitationVisible} />
       <SavannahParticles burstCount={burstCount} />
 
       <FloatingControls
@@ -153,11 +239,20 @@ export default function App() {
         onReplayEnvelope={handleReplayEnvelope}
       />
 
+      <audio
+        ref={envelopeAudioRef}
+        src={encodeURI(INVITATION_CONFIG.envelopeAudioSrc)}
+        loop
+        preload="auto"
+      />
+
       <EnvelopeStage
         babyName={INVITATION_CONFIG.babyName}
         guest={guest}
         stageState={envelopeState}
         onOpen={handleOpenEnvelope}
+        audioBlocked={envelopeAudioBlocked && !envelopeState.isOpening && !invitationVisible}
+        onEnableAudio={playEnvelopeAudio}
       />
 
       <InvitationStage
@@ -165,6 +260,6 @@ export default function App() {
         guest={guest}
         visible={invitationVisible}
       />
-    </>
+    </MotionConfig>
   );
 }

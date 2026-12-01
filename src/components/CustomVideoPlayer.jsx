@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 
 export default function CustomVideoPlayer({
   videoSrc,
@@ -8,11 +9,30 @@ export default function CustomVideoPlayer({
   posterImage,
   autoPlay,
 }) {
+  const sectionRef = useRef(null);
   const videoRef = useRef(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(startSeconds);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 95%', 'start 55%'],
+  });
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  // Scroll Morphing: de silueta orgánica compacta al formato cinematográfico difuminado
+  const frameScale = useTransform(smoothScroll, [0, 1], [0.78, 1]);
+  const frameY = useTransform(smoothScroll, [0, 1], [56, 0]);
+  const frameOpacity = useTransform(smoothScroll, [0, 0.45, 1], [0.22, 0.88, 1]);
+  const mediaRadius = useTransform(smoothScroll, [0, 1], [120, 36]);
+  const glowScale = useTransform(smoothScroll, [0, 1], [0.72, 1.15]);
+  const glowOpacity = useTransform(smoothScroll, [0, 1], [0.18, 1]);
 
   const hasSkipWindow =
     skipFromSeconds != null &&
@@ -110,12 +130,33 @@ export default function CustomVideoPlayer({
   };
 
   return (
-    <section className="inv-section video-section reveal-item" aria-label="Video especial de la invitación">
-      <p className="inv-kicker">Un momento especial</p>
-      <h2 className="section-heading">Nuestra Historia Comienza</h2>
+    <section
+      ref={sectionRef}
+      className="inv-section video-section"
+      aria-label="Video especial de la invitación"
+    >
+      <motion.p
+        className="inv-kicker"
+        initial={{ opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.4 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      >
+        Un momento especial
+      </motion.p>
+      <motion.h2
+        className="section-heading"
+        initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
+        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        viewport={{ once: true, amount: 0.4 }}
+        transition={{ duration: 0.72, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+      >
+        Nuestra Historia Comienza
+      </motion.h2>
 
-      <div
+      <motion.div
         className={`cinema-frame ${isPlaying ? 'is-playing' : ''}`}
+        style={{ scale: frameScale, y: frameY, opacity: frameOpacity }}
         onClick={togglePlay}
         role="button"
         tabIndex={0}
@@ -127,9 +168,16 @@ export default function CustomVideoPlayer({
           }
         }}
       >
-        <div className="cinema-ambient-glow" aria-hidden="true" />
+        <motion.div
+          className="cinema-ambient-glow"
+          style={{ scale: glowScale, opacity: glowOpacity }}
+          aria-hidden="true"
+        />
 
-        <div className="cinema-media-feather">
+        <motion.div
+          className="cinema-media-feather"
+          style={{ borderRadius: mediaRadius }}
+        >
           <video
             ref={videoRef}
             className="cinema-native-video"
@@ -176,15 +224,20 @@ export default function CustomVideoPlayer({
               </span>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Botón destacado para activar audio si el navegador inició silenciado */}
         {isPlaying && isMuted && (
-          <button
+          <motion.button
             type="button"
             className="cinema-unmute-pill"
             onClick={toggleMute}
             aria-label="Activar sonido del video"
+            initial={{ opacity: 0, scale: 0.85, y: -6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           >
             <svg
               width="16"
@@ -202,9 +255,9 @@ export default function CustomVideoPlayer({
               <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
             </svg>
             <span>Activar sonido</span>
-          </button>
+          </motion.button>
         )}
-      </div>
+      </motion.div>
     </section>
   );
 }

@@ -1,10 +1,52 @@
-export default function BlinkingSimba({ src }) {
-  return (
-    <div className="simba-hero-wrap">
-      {/* Difuminado cálido suave alrededor de la figura */}
-      <div className="simba-soft-glow" aria-hidden="true" />
+import { useRef } from 'react';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 
-      <div className="simba-figure-crop">
+export default function BlinkingSimba({ src, visible = true }) {
+  const wrapRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ['start start', 'end start'],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  // Parallax marcado al hacer scroll hacia abajo desde el hero
+  const parallaxY = useTransform(smoothProgress, [0, 1], [0, -48]);
+  const parallaxScale = useTransform(smoothProgress, [0, 1], [1, 0.9]);
+
+  return (
+    <div ref={wrapRef} className="simba-hero-wrap">
+      {/* Difuminado cálido suave con respiración continua alrededor de la figura */}
+      <motion.div
+        className="simba-soft-glow"
+        aria-hidden="true"
+        animate={
+          visible
+            ? { scale: [0.92, 1.14, 0.92], opacity: [0.58, 1, 0.58] }
+            : { scale: 0.82, opacity: 0 }
+        }
+        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+      />
+
+      <motion.div
+        className="simba-figure-crop"
+        style={{ y: parallaxY, scale: parallaxScale }}
+        initial={{ opacity: 0, scale: 0.78, y: 34 }}
+        animate={
+          visible
+            ? { opacity: 1, scale: 1, y: 0 }
+            : { opacity: 0, scale: 0.78, y: 34 }
+        }
+        transition={{
+          type: 'spring',
+          stiffness: 110,
+          damping: 14,
+          delay: 0.14,
+        }}
+      >
         <div className="simba-canvas-lock">
           <img
             src={src}
@@ -66,7 +108,7 @@ export default function BlinkingSimba({ src }) {
             </g>
           </svg>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
