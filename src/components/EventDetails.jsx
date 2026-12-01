@@ -3,18 +3,20 @@ import { downloadCalendarFile } from '../utils/calendar';
 export default function EventDetails({ config }) {
   return (
     <section className="inv-section details-section reveal-item" aria-label="Detalles del evento">
+      <p className="inv-kicker">Acompáñanos a celebrar</p>
       <h2 className="section-heading">¿Cuándo y Dónde?</h2>
 
-      <div className="details-grid">
-        <div className="detail-card">
-          <div className="detail-icon">
+      {/* Banda editorial de Fecha y Hora sin fondos blancos */}
+      <div className="savannah-schedule-band">
+        <div className="schedule-col">
+          <div className="schedule-medallion" aria-hidden="true">
             <svg
-              width="24"
-              height="24"
+              width="22"
+              height="22"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.7"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -24,20 +26,26 @@ export default function EventDetails({ config }) {
               <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
           </div>
-          <h3>Fecha</h3>
-          <p className="detail-primary">{config.eventDateDisplay}</p>
-          <p className="detail-secondary">{config.eventYearDisplay}</p>
+          <span className="schedule-label">Fecha</span>
+          <p className="schedule-primary">{config.eventDateDisplay}</p>
+          <p className="schedule-secondary">{config.eventYearDisplay}</p>
         </div>
 
-        <div className="detail-card">
-          <div className="detail-icon">
+        <div className="schedule-divider" aria-hidden="true">
+          <span className="schedule-divider-line" />
+          <span className="schedule-divider-gem" />
+          <span className="schedule-divider-line" />
+        </div>
+
+        <div className="schedule-col">
+          <div className="schedule-medallion" aria-hidden="true">
             <svg
-              width="24"
-              height="24"
+              width="22"
+              height="22"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.7"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -45,20 +53,23 @@ export default function EventDetails({ config }) {
               <polyline points="12 6 12 12 16 14" />
             </svg>
           </div>
-          <h3>Hora</h3>
-          <p className="detail-primary">{config.eventTimeDisplay}</p>
-          <p className="detail-secondary">Recepción y merienda</p>
+          <span className="schedule-label">Hora</span>
+          <p className="schedule-primary">{config.eventTimeDisplay}</p>
+          <p className="schedule-secondary">Recepción y merienda</p>
         </div>
+      </div>
 
-        <div className="detail-card detail-card-wide">
-          <div className="detail-icon">
+      {/* Placa real de Lugar en caoba, óxido, ámbar y amarillo sol */}
+      <div className="savannah-venue-plaque">
+        <div className="venue-plaque-inner">
+          <div className="venue-pin-badge" aria-hidden="true">
             <svg
-              width="24"
-              height="24"
+              width="22"
+              height="22"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.7"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -66,12 +77,13 @@ export default function EventDetails({ config }) {
               <circle cx="12" cy="10" r="3" />
             </svg>
           </div>
-          <h3>Lugar</h3>
-          <p className="detail-primary">{config.venueName}</p>
-          <p className="detail-secondary">{config.venueAddress}</p>
+          <span className="venue-label">Lugar del Encuentro</span>
+          <p className="venue-name">{config.venueName}</p>
+          <p className="venue-address">{config.venueAddress}</p>
+
           <div className="detail-actions">
             <a
-              className="btn btn-primary"
+              className="btn btn-sun"
               href={config.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -82,7 +94,7 @@ export default function EventDetails({ config }) {
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="2.1"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -92,7 +104,7 @@ export default function EventDetails({ config }) {
             </a>
             <button
               type="button"
-              className="btn btn-outline"
+              className="btn btn-amber-outline"
               onClick={() => downloadCalendarFile(config)}
             >
               <svg
@@ -101,7 +113,7 @@ export default function EventDetails({ config }) {
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="2.1"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >

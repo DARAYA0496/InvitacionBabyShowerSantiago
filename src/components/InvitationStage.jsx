@@ -1,3 +1,4 @@
+import BlinkingSimba from './BlinkingSimba';
 import Countdown from './Countdown';
 import CustomVideoPlayer from './CustomVideoPlayer';
 import EventDetails from './EventDetails';
@@ -40,18 +41,11 @@ export default function InvitationStage({ config, guest, visible }) {
 
           {/* Contenido nítido sobre el pergamino */}
           <div className="invitation-content">
-            {/* HERO CON IMAGEN 1: REY LEÓN */}
+            {/* HERO CON IMAGEN 1: REY LEÓN (SIN BORDE, DIFUMINADO Y PARPADEO) */}
             <header className="inv-hero reveal-item">
               <p className="inv-quote">“El ciclo de la vida comienza una nueva aventura”</p>
 
-              <div className="hero-arch">
-                <div className="hero-arch-glow" aria-hidden="true" />
-                <img
-                  src={config.images.hero}
-                  alt="Simba bebé con corona rodeado de hojas tropicales"
-                  className="hero-illustration hero-crop-simba"
-                />
-              </div>
+              <BlinkingSimba src={config.images.hero} />
 
               <p className="inv-kicker">Te invitamos al Baby Shower de</p>
               <h1 className="inv-baby-name">{config.babyName}</h1>
@@ -107,10 +101,12 @@ export default function InvitationStage({ config, guest, visible }) {
               </p>
             </section>
 
-            {/* VIDEO PERSONALIZADO SIN ASPECTO DE YOUTUBE */}
+            {/* VIDEO PERSONALIZADO CON REPRODUCCIÓN AUTOMÁTICA */}
             <CustomVideoPlayer
-              videoId={config.videoId}
+              videoSrc={config.videoSrc}
+              startSeconds={config.videoStartSeconds}
               posterImage={config.images.presentation}
+              autoPlay={visible}
             />
 
             {/* CUENTA REGRESIVA */}

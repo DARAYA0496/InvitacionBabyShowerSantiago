@@ -761,42 +761,87 @@ body.locked {
   margin-bottom: 18px;
 }
 
-.hero-arch {
+/* SIMBA HERO: SIN BORDE, SIN RECORTE CUADRADO, DIFUMINADO ORGÁNICO Y PARPADEO */
+.simba-hero-wrap {
   position: relative;
-  width: min(320px, 82vw);
-  aspect-ratio: 1 / 1.12;
-  margin: 0 auto 22px;
-  padding: 12px;
-  border-radius: 165px 165px 28px 28px;
-  border: 2px solid rgba(250, 150, 18, 0.55);
-  background: linear-gradient(180deg, #fffdf4 0%, #fff2cc 100%);
-  box-shadow: 0 14px 36px rgba(184, 62, 4, 0.14);
-  overflow: hidden;
+  width: min(340px, 86vw);
+  margin: 4px auto 12px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.hero-arch-glow {
+.simba-soft-glow {
   position: absolute;
-  inset: 14px;
-  border-radius: 155px 155px 20px 20px;
-  background: radial-gradient(circle, rgba(252, 235, 52, 0.38) 0%, transparent 72%);
+  inset: -16px -26px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    rgba(255, 252, 238, 0.9) 0%,
+    rgba(252, 235, 52, 0.34) 34%,
+    rgba(250, 150, 18, 0.18) 54%,
+    rgba(246, 84, 3, 0.05) 68%,
+    transparent 82%
+  );
+  filter: blur(24px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.simba-figure-crop {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.simba-canvas-lock {
+  position: relative;
+  width: 96%;
+  aspect-ratio: 736 / 1308;
+  margin-top: -26%;
+  margin-bottom: -36%;
+  flex-shrink: 0;
+  /* Difuminado suave siguiendo exactamente el contorno de Simba, la corona y las hojas */
+  filter:
+    drop-shadow(0 0 10px rgba(255, 250, 224, 0.92))
+    drop-shadow(0 0 22px rgba(250, 150, 18, 0.42));
+}
+
+.simba-base-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.simba-blink-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-.hero-illustration {
-  display: block;
-  width: 96%;
-  height: 96%;
-  object-fit: cover;
-  object-position: center 45%;
-  mix-blend-mode: multiply;
-  border-radius: 148px 148px 20px 20px;
+.simba-eyelid {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transform: scaleY(0);
+  animation: simbaBlink 4.2s ease-in-out infinite;
 }
 
-.hero-crop-simba {
-  transform: scale(0.95);
+@keyframes simbaBlink {
+  0%, 76%, 82%, 88%, 100% {
+    transform: scaleY(0);
+  }
+  79% {
+    transform: scaleY(1);
+  }
+  85% {
+    transform: scaleY(1);
+  }
 }
 
 .inv-kicker {
@@ -905,35 +950,32 @@ body.locked {
   margin-bottom: 20px;
 }
 
-/* IMAGEN 2: PRESENTACIÓN EN LA ROCA DEL REY */
+/* IMAGEN 2: PRESENTACIÓN EN LA ROCA DEL REY (PNG TRANSPARENTE SIN BORDE) */
 .story-scene {
-  margin-top: 30px;
+  margin-top: 26px;
 }
 
 .scene-illustration-frame {
   width: min(440px, 100%);
-  aspect-ratio: 4 / 4.2;
-  margin: 0 auto 14px;
-  padding: 10px 16px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, rgba(252, 235, 52, 0.14) 0%, rgba(250, 150, 18, 0.1) 100%);
-  border: 1px solid var(--borde-ambar);
-  overflow: hidden;
+  margin: 0 auto 12px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .scene-illustration {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 54%;
-  mix-blend-mode: multiply;
+  display: block;
+  width: 92%;
+  height: auto;
+  margin-top: -32%;
+  margin-bottom: -24%;
+  filter:
+    drop-shadow(0 0 10px rgba(255, 250, 224, 0.85))
+    drop-shadow(0 0 20px rgba(250, 150, 18, 0.34));
 }
 
 .scene-crop-presentation {
-  transform: scale(1);
+  transform: none;
 }
 
 .scene-caption {
@@ -967,25 +1009,14 @@ body.locked {
   box-shadow: 0 0 0 3px var(--naranja-fuego), 0 20px 44px rgba(107, 22, 12, 0.25);
 }
 
-.cinema-video-viewport {
+.cinema-native-video {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.cinema-iframe-scale {
-  position: absolute;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
-}
-
-.cinema-iframe-scale iframe {
   width: 100%;
   height: 100%;
-  border: 0;
+  object-fit: cover;
   display: block;
+  background: var(--caoba-rey);
 }
 
 /* Portada personalizada con degradado atardecer Rey León */
@@ -1059,6 +1090,46 @@ body.locked {
   color: #fffdf8;
 }
 
+.cinema-unmute-pill {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 235, 52, 0.65);
+  background: rgba(65, 17, 10, 0.84);
+  backdrop-filter: blur(8px);
+  color: var(--sol-sabana);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(65, 17, 10, 0.35);
+  transition: transform 0.25s var(--ease-silk), background-color 0.2s ease;
+}
+
+.cinema-unmute-pill:hover {
+  transform: translateY(-1px);
+  background: rgba(107, 22, 12, 0.94);
+}
+
+.cinema-status-text {
+  flex: 1;
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255, 253, 248, 0.92);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Barra de controles minimalista propia */
 .cinema-controls {
   position: absolute;
@@ -1128,7 +1199,7 @@ body.locked {
   white-space: nowrap;
 }
 
-/* CUENTA REGRESIVA */
+/* CUENTA REGRESIVA (SOLO PALETA REY LEÓN, SIN BLANCOS) */
 .countdown-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1138,11 +1209,13 @@ body.locked {
 }
 
 .countdown-box {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1.5px solid var(--borde-ambar);
+  background: linear-gradient(180deg, var(--caoba-rey) 0%, #8f2806 100%);
+  border: 1.5px solid var(--ambar-atardecer);
   border-radius: 16px;
   padding: 16px 8px;
-  box-shadow: 0 8px 20px rgba(184, 62, 4, 0.08);
+  box-shadow:
+    0 10px 22px rgba(107, 22, 12, 0.22),
+    inset 0 1px 0 rgba(252, 235, 52, 0.25);
 }
 
 .countdown-num {
@@ -1150,83 +1223,172 @@ body.locked {
   font-family: 'Cinzel', Georgia, serif;
   font-size: clamp(1.5rem, 4.8vw, 2.1rem);
   font-weight: 700;
-  color: var(--naranja-fuego);
+  color: var(--sol-sabana);
   line-height: 1.1;
+  text-shadow: 0 2px 6px rgba(65, 17, 10, 0.4);
 }
 
 .countdown-label {
   display: block;
-  margin-top: 4px;
-  font-size: 0.72rem;
+  margin-top: 5px;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--caoba-rey);
+  letter-spacing: 0.16em;
+  color: #ffd78a;
 }
 
-/* DETALLES DEL EVENTO */
-.details-grid {
+/* DETALLES DEL EVENTO — DISEÑO EDITORIAL REY LEÓN (SIN BLANCOS) */
+.savannah-schedule-band {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 26px 20px;
+  margin-bottom: 20px;
+  border-top: 2px solid rgba(184, 62, 4, 0.45);
+  border-bottom: 2px solid rgba(184, 62, 4, 0.45);
+  background: linear-gradient(
+    90deg,
+    rgba(250, 150, 18, 0.08) 0%,
+    rgba(252, 235, 52, 0.16) 50%,
+    rgba(250, 150, 18, 0.08) 100%
+  );
+  border-radius: 14px;
 }
 
-.detail-card {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1.5px solid var(--borde-ambar);
-  border-radius: 18px;
-  padding: 24px 18px;
-  box-shadow: 0 10px 24px rgba(184, 62, 4, 0.07);
+.schedule-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
-.detail-card-wide {
-  grid-column: 1 / -1;
-}
-
-.detail-icon {
+.schedule-medallion {
   width: 46px;
   height: 46px;
-  margin: 0 auto 12px;
+  margin-bottom: 10px;
   border-radius: 50%;
-  background: rgba(250, 150, 18, 0.18);
-  color: var(--oxido-sabana);
+  background: linear-gradient(135deg, var(--caoba-rey) 0%, var(--oxido-sabana) 100%);
+  color: var(--sol-sabana);
+  border: 1.5px solid var(--ambar-atardecer);
+  box-shadow: 0 6px 16px rgba(107, 22, 12, 0.24);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.detail-card h3 {
-  font-size: 0.76rem;
+.schedule-label {
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   color: var(--naranja-fuego);
+  margin-bottom: 4px;
+}
+
+.schedule-primary {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.05rem, 3vw, 1.24rem);
+  font-weight: 700;
+  color: var(--caoba-rey);
+  line-height: 1.28;
+}
+
+.schedule-secondary {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--oxido-sabana);
+  margin-top: 3px;
+}
+
+.schedule-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 92px;
+}
+
+.schedule-divider-line {
+  flex: 1;
+  width: 1.5px;
+  background: linear-gradient(180deg, transparent, var(--oxido-sabana), transparent);
+}
+
+.schedule-divider-gem {
+  width: 9px;
+  height: 9px;
+  background: var(--naranja-fuego);
+  border: 1.5px solid var(--sol-sabana);
+  transform: rotate(45deg);
+}
+
+/* Placa de Lugar en caoba y óxido con acentos ámbar y amarillo sol */
+.savannah-venue-plaque {
+  border-radius: 20px;
+  padding: 6px;
+  background: linear-gradient(135deg, var(--caoba-rey) 0%, var(--oxido-sabana) 55%, #cf4704 100%);
+  box-shadow: 0 18px 38px rgba(107, 22, 12, 0.28);
+}
+
+.venue-plaque-inner {
+  border-radius: 15px;
+  border: 1.5px solid rgba(250, 150, 18, 0.62);
+  padding: 28px 22px 26px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(252, 235, 52, 0.16) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(107, 22, 12, 0.55) 0%, rgba(107, 22, 12, 0.88) 100%);
+}
+
+.venue-pin-badge {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: rgba(250, 150, 18, 0.22);
+  border: 1.5px solid var(--sol-sabana);
+  color: var(--sol-sabana);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.venue-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--ambar-atardecer);
   margin-bottom: 6px;
 }
 
-.detail-primary {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.38rem;
+.venue-name {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.18rem, 3.4vw, 1.48rem);
   font-weight: 700;
-  color: var(--caoba-rey);
+  color: var(--sol-sabana);
   line-height: 1.25;
 }
 
-.detail-secondary {
-  font-size: 0.9rem;
-  color: var(--tinta-suave);
-  margin-top: 4px;
+.venue-address {
+  font-size: 0.94rem;
+  color: #ffdca2;
+  margin-top: 6px;
 }
 
 .detail-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 12px;
+  margin-top: 22px;
 }
 
-/* BOTONES */
+/* BOTONES SOLO EN LA PALETA REY LEÓN */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1236,7 +1398,7 @@ body.locked {
   border-radius: 999px;
   font-family: inherit;
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   border: 1.5px solid transparent;
@@ -1247,24 +1409,25 @@ body.locked {
   transform: translateY(-2px);
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--oxido-sabana) 0%, var(--naranja-fuego) 100%);
-  color: #fffdf8;
-  box-shadow: 0 10px 22px rgba(184, 62, 4, 0.28);
-}
-
-.btn-primary:hover {
-  box-shadow: 0 14px 26px rgba(246, 84, 3, 0.36);
-}
-
-.btn-outline {
-  background: transparent;
-  border-color: var(--oxido-sabana);
+.btn-sun {
+  background: linear-gradient(135deg, var(--sol-sabana) 0%, var(--ambar-atardecer) 100%);
   color: var(--caoba-rey);
+  box-shadow: 0 10px 22px rgba(250, 150, 18, 0.34);
 }
 
-.btn-outline:hover {
-  background: rgba(250, 150, 18, 0.15);
+.btn-sun:hover {
+  box-shadow: 0 14px 26px rgba(252, 235, 52, 0.42);
+}
+
+.btn-amber-outline {
+  background: rgba(184, 62, 4, 0.28);
+  border-color: var(--ambar-atardecer);
+  color: var(--sol-sabana);
+}
+
+.btn-amber-outline:hover {
+  background: rgba(246, 84, 3, 0.42);
+  border-color: var(--sol-sabana);
 }
 
 /* IMAGEN 3 + FOOTER */
@@ -1277,24 +1440,25 @@ body.locked {
 
 .footer-illustration-frame {
   width: min(340px, 88%);
-  aspect-ratio: 4 / 3.4;
-  margin: 0 auto 14px;
-  overflow: hidden;
+  margin: 0 auto 10px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .footer-illustration {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 49%;
-  mix-blend-mode: multiply;
+  display: block;
+  width: 96%;
+  height: auto;
+  margin-top: -30%;
+  margin-bottom: -32%;
+  filter:
+    drop-shadow(0 0 10px rgba(255, 250, 224, 0.85))
+    drop-shadow(0 0 20px rgba(250, 150, 18, 0.34));
 }
 
 .footer-crop-trio {
-  transform: scale(1);
+  transform: none;
 }
 
 .footer-quote {
@@ -1332,8 +1496,22 @@ body.locked {
 }
 
 @media (max-width: 640px) {
-  .details-grid {
+  .savannah-schedule-band {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .schedule-divider {
+    flex-direction: row;
+    min-height: auto;
+    width: 72%;
+    margin: 0 auto;
+  }
+
+  .schedule-divider-line {
+    height: 1.5px;
+    width: auto;
+    background: linear-gradient(90deg, transparent, var(--oxido-sabana), transparent);
   }
 
   .countdown-grid {

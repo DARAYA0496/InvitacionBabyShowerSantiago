@@ -1,30 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-let ytApiPromise = null;
-
-function loadYouTubeApi() {
-  if (window.YT && window.YT.Player) {
-    return Promise.resolve(window.YT);
-  }
-  if (!ytApiPromise) {
-    ytApiPromise = new Promise((resolve) => {
-      const existing = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
-      const prevCallback = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => {
-        if (typeof prevCallback === 'function') prevCallback();
-        resolve(window.YT);
-      };
-      if (!existing) {
-        const tag = document.createElement('script');
-        tag.src = 'https://www.youtube.com/iframe_api';
-        tag.async = true;
-        document.head.appendChild(tag);
-      }
-    });
-  }
-  return ytApiPromise;
-}
-
 function formatTime(seconds) {
   if (!seconds || Number.isNaN(seconds)) return '0:00';
   const mins = Math.floor(seconds / 60);
@@ -32,126 +7,106 @@ function formatTime(seconds) {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-export default function CustomVideoPlayer({ videoId, posterImage }) {
-  const hostRef = useRef(null);
-  const playerRef = useRef(null);
+export default function CustomVideoPlayer({
+  videoSrc,
+  startSeconds = 0,
+  posterImage,
+  autoPlay,
+}) {
+  const videoRef = useRef(null);
 
-  const [shouldLoadPlayer, setShouldLoadPlayer] = useState(false);
-  const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
+  const [currentTime, setCurrentTime] = useState(startSeconds);
   const [duration, setDuration] = useState(0);
 
+  // Reproducción automática desde startSeconds (ej. 1:25) al abrir el sobre
   useEffect(() => {
-    if (!shouldLoadPlayer) return undefined;
+    const video = videoRef.current;
+    if (!video) return;
 
-    let mounted = true;
-    let playerInstance = null;
-
-    loadYouTubeApi().then((YT) => {
-      if (!mounted || !hostRef.current) return;
-
-      playerInstance = new YT.Player(hostRef.current, {
-        videoId,
-        playerVars: {
-          autoplay: 1,
-          controls: 0,
-          modestbranding: 1,
-          rel: 0,
-          showinfo: 0,
-          iv_load_policy: 3,
-          fs: 0,
-          disablekb: 1,
-          playsinline: 1,
-          origin: window.location.origin,
-        },
-        events: {
-          onReady: (event) => {
-            if (!mounted) return;
-            playerRef.current = event.target;
-            setDuration(event.target.getDuration() || 0);
-            setIsReady(true);
-            event.target.playVideo();
-          },
-          onStateChange: (event) => {
-            if (!mounted) return;
-            if (event.data === YT.PlayerState.PLAYING) {
-              setIsPlaying(true);
-              setHasStarted(true);
-              setDuration(event.target.getDuration() || 0);
-            } else if (
-              event.data === YT.PlayerState.PAUSED ||
-              event.data === YT.PlayerState.ENDED
-            ) {
-              setIsPlaying(false);
-              if (event.data === YT.PlayerState.ENDED) {
-                setHasStarted(false);
-              }
-            }
-          },
-        },
-      });
-    });
-
-    return () => {
-      mounted = false;
-      if (playerInstance && typeof playerInstance.destroy === 'function') {
-        playerInstance.destroy();
+    if (!autoPlay) {
+      video.pause();
+      if (video.readyState >= 1) {
+        video.currentTime = startSeconds;
       }
-      playerRef.current = null;
-    };
-  }, [shouldLoadPlayer, videoId]);
-
-  useEffect(() => {
-    if (!isPlaying) return undefined;
-    const interval = setInterval(() => {
-      const player = playerRef.current;
-      if (player && typeof player.getCurrentTime === 'function') {
-        setCurrentTime(player.getCurrentTime() || 0);
-      }
-    }, 300);
-    return () => clearInterval(interval);
-  }, [isPlaying]);
-
-  const togglePlay = () => {
-    if (!shouldLoadPlayer) {
-      setShouldLoadPlayer(true);
-      setHasStarted(true);
+      setCurrentTime(startSeconds);
+      setIsPlaying(false);
       return;
     }
-    const player = playerRef.current;
-    if (!player || !isReady) return;
-    if (isPlaying) {
-      player.pauseVideo();
+
+    let cancelled = false;
+
+    const startPlayback = async () => {
+      if (video.readyState >= 1 && video.currentTime < startSeconds) {
+        video.currentTime = startSeconds;
+      }
+      try {
+        video.muted = false;
+        await video.play();
+        if (!cancelled) {
+          setIsMuted(false);
+          setIsPlaying(true);
+        }
+      } catch {
+        try {
+          video.muted = true;
+          await video.play();
+          if (!cancelled) {
+            setIsMuted(true);
+            setIsPlaying(true);
+          }
+        } catch {
+          if (!cancelled) {
+            setIsPlaying(false);
+          }
+        }
+      }
+    };
+
+    startPlayback();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [autoPlay, startSeconds]);
+
+  const togglePlay = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      try {
+        await video.play();
+        setIsPlaying(true);
+      } catch {
+        setIsPlaying(false);
+      }
     } else {
-      player.playVideo();
+      video.pause();
+      setIsPlaying(false);
     }
   };
 
   const toggleMute = (e) => {
     e.stopPropagation();
-    const player = playerRef.current;
-    if (!player || !isReady) return;
-    if (isMuted) {
-      player.unMute();
-      setIsMuted(false);
-    } else {
-      player.mute();
-      setIsMuted(true);
+    const video = videoRef.current;
+    if (!video) return;
+    const nextMuted = !video.muted;
+    video.muted = nextMuted;
+    setIsMuted(nextMuted);
+    if (!nextMuted && video.paused) {
+      video.play().then(() => setIsPlaying(true)).catch(() => {});
     }
   };
 
   const handleSeek = (e) => {
     e.stopPropagation();
-    const player = playerRef.current;
-    if (!player || !isReady || !duration) return;
+    const video = videoRef.current;
+    if (!video || !duration) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-    const nextTime = ratio * duration;
-    player.seekTo(nextTime, true);
-    setCurrentTime(nextTime);
+    video.currentTime = ratio * duration;
+    setCurrentTime(video.currentTime);
   };
 
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
@@ -174,15 +129,32 @@ export default function CustomVideoPlayer({ videoId, posterImage }) {
           }
         }}
       >
-        {/* Capa de video montada solo al reproducir, sin interfaz de YouTube */}
-        <div className="cinema-video-viewport">
-          <div className="cinema-iframe-scale">
-            <div ref={hostRef} />
-          </div>
-        </div>
+        <video
+          ref={videoRef}
+          className="cinema-native-video"
+          src={encodeURI(videoSrc)}
+          playsInline
+          preload="metadata"
+          onLoadedMetadata={(e) => {
+            const vid = e.currentTarget;
+            setDuration(vid.duration || 0);
+            if (startSeconds > 0 && vid.currentTime < startSeconds) {
+              vid.currentTime = startSeconds;
+              setCurrentTime(startSeconds);
+            }
+          }}
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
+          onEnded={(e) => {
+            const vid = e.currentTarget;
+            vid.currentTime = startSeconds;
+            vid.play().catch(() => {});
+          }}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+        />
 
-        {/* Portada personalizada antes de reproducir o al pausar */}
-        <div className={`cinema-poster ${hasStarted && isPlaying ? 'is-hidden' : ''}`}>
+        {/* Portada suave visible solo cuando el video está pausado */}
+        <div className={`cinema-poster ${isPlaying ? 'is-hidden' : ''}`}>
           {posterImage && (
             <img
               src={posterImage}
@@ -199,14 +171,41 @@ export default function CustomVideoPlayer({ videoId, posterImage }) {
               </svg>
             </span>
             <span className="cinema-play-label">
-              {hasStarted ? 'Continuar video' : 'Reproducir video'}
+              {currentTime > 0 ? 'Continuar video' : 'Reproducir video'}
             </span>
           </div>
         </div>
 
-        {/* Controles propios minimalistas */}
+        {/* Botón destacado para activar audio si el navegador inició silenciado */}
+        {isPlaying && isMuted && (
+          <button
+            type="button"
+            className="cinema-unmute-pill"
+            onClick={toggleMute}
+            aria-label="Activar sonido del video"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <span>Activar sonido</span>
+          </button>
+        )}
+
+        {/* Controles propios minimalistas con barra de progreso real */}
         <div
-          className={`cinema-controls ${hasStarted ? 'is-visible' : ''}`}
+          className="cinema-controls is-visible"
           onClick={(e) => e.stopPropagation()}
         >
           <button

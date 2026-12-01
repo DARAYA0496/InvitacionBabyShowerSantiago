@@ -9,11 +9,12 @@ export const INVITATION_CONFIG = {
   venueName: 'Jardín La Sabana · Salón Acacia',
   venueAddress: 'Av. del Bosque 450, Col. Las Palmas',
   mapsUrl: 'https://maps.google.com/?q=Jardin+La+Sabana',
-  videoId: 'lhGO6SM5yQ4',
+  videoSrc: '/assets/El Rey Leon Full HD _Hakuna Matata_.mp4',
+  videoStartSeconds: 85,
   images: {
-    hero: '/assets/rey leon.jpg',
-    presentation: '/assets/presentacion leon.jpg',
-    hakunaMatata: '/assets/reyleoncontimony pumba.jpg',
+    hero: '/assets/rey-leon-transparent.png',
+    presentation: '/assets/presentacion-leon-transparent.png',
+    hakunaMatata: '/assets/timon-pumba-transparent.png',
   },
 };
 
