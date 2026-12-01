@@ -857,33 +857,33 @@ body.locked {
   padding: clamp(50px, 7vw, 76px) clamp(28px, 6vw, 64px);
 }
 
-/* Capa de papel con borde quemado / gastado (compatible 100% con iOS Safari y Android) */
+/* Capa de papel limpio y cálido en móviles */
 .parchment-paper-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
-  border-radius: 18px 14px 20px 15px / 14px 20px 15px 18px;
-  border: 2.5px solid rgba(92, 24, 6, 0.78);
-  background:
-    radial-gradient(circle at 0% 0%, rgba(107, 22, 12, 0.42) 0%, transparent 18%),
-    radial-gradient(circle at 100% 0%, rgba(107, 22, 12, 0.38) 0%, transparent 18%),
-    radial-gradient(circle at 0% 100%, rgba(107, 22, 12, 0.42) 0%, transparent 18%),
-    radial-gradient(circle at 100% 100%, rgba(107, 22, 12, 0.4) 0%, transparent 18%),
-    radial-gradient(ellipse at 50% 45%, #fffdf7 0%, #fff6e0 54%, #f5d89e 82%, #d99543 95%, #8c340b 100%);
+  border-radius: 18px;
+  border: 1px solid rgba(250, 150, 18, 0.28);
+  background: linear-gradient(180deg, #fffdf8 0%, #fff7e4 55%, #ffefd0 100%);
   box-shadow:
-    inset 0 0 14px 5px rgba(74, 16, 8, 0.84),
-    inset 0 0 32px 11px rgba(138, 46, 8, 0.56),
-    inset 0 0 66px 18px rgba(214, 118, 22, 0.3),
-    0 28px 65px rgba(74, 16, 8, 0.28),
-    0 8px 22px rgba(107, 22, 12, 0.2);
+    0 18px 42px rgba(107, 22, 12, 0.14),
+    0 4px 14px rgba(107, 22, 12, 0.08);
   pointer-events: none;
 }
 
-/* El filtro SVG de borde irregular se aplica solo en escritorio (en iOS Safari falla en elementos altos) */
+/* El filtro SVG de borde irregular se mantiene solo en escritorio */
 @media (min-width: 769px) and (hover: hover) {
   .parchment-paper-bg {
     border: none;
     border-radius: 14px;
+    background:
+      radial-gradient(ellipse at 50% 45%, #fffdf7 0%, #fff6e0 55%, #f5d89e 84%, #d99543 96%, #8c340b 100%);
+    box-shadow:
+      inset 0 0 12px 4px rgba(74, 16, 8, 0.78),
+      inset 0 0 28px 10px rgba(138, 46, 8, 0.52),
+      inset 0 0 64px 18px rgba(214, 118, 22, 0.28),
+      0 28px 65px rgba(74, 16, 8, 0.26),
+      0 8px 22px rgba(107, 22, 12, 0.18);
     filter: url(#burned-parchment-edge);
   }
 }
@@ -1743,15 +1743,6 @@ body.locked {
 
   .sheet-border {
     inset: 14px;
-  }
-
-  .parchment-paper-bg {
-    box-shadow:
-      inset 0 0 8px 3px rgba(74, 16, 8, 0.72),
-      inset 0 0 20px 6px rgba(138, 46, 8, 0.46),
-      inset 0 0 42px 10px rgba(214, 118, 22, 0.24),
-      0 20px 44px rgba(74, 16, 8, 0.24),
-      0 6px 16px rgba(107, 22, 12, 0.16);
   }
 
   .inv-section {
