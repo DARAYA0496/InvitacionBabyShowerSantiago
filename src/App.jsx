@@ -6,6 +6,7 @@ import { playGentleChime } from './utils/sound';
 import JungleBackdrop from './components/JungleBackdrop';
 import SavannahParticles from './components/SavannahParticles';
 import FloatingControls from './components/FloatingControls';
+import WelcomeCurtain from './components/WelcomeCurtain';
 import EnvelopeStage from './components/EnvelopeStage';
 import InvitationStage from './components/InvitationStage';
 
@@ -22,6 +23,7 @@ const INITIAL_ENVELOPE_STATE = {
 export default function App() {
   const guest = useMemo(() => getGuestFromUrl(), []);
 
+  const [hasEntered, setHasEntered] = useState(false);
   const [envelopeState, setEnvelopeState] = useState(INITIAL_ENVELOPE_STATE);
   const [invitationVisible, setInvitationVisible] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(false);
@@ -33,7 +35,7 @@ export default function App() {
   const isOpenedRef = useRef(false);
   const timersRef = useRef([]);
   const envelopeAudioRef = useRef(null);
-  const fadeIntervalRef = useRef(null);
+  const audioFadeRafRef = useRef(null);
 
   const { scrollYProgress } = useScroll();
   const smoothScrollProgress = useSpring(scrollYProgress, {
@@ -62,87 +64,101 @@ export default function App() {
     return () => document.body.classList.remove('locked');
   }, [invitationVisible]);
 
-  const stopEnvelopeAudio = useCallback((fadeMs = 650) => {
-    if (fadeIntervalRef.current) {
-      clearInterval(fadeIntervalRef.current);
-      fadeIntervalRef.current = null;
+  const cancelAudioFade = useCallback(() => {
+    if (audioFadeRafRef.current) {
+      cancelAnimationFrame(audioFadeRafRef.current);
+      audioFadeRafRef.current = null;
     }
-    const audio = envelopeAudioRef.current;
-    if (!audio) return;
+  }, []);
 
-    if (audio.paused || fadeMs <= 0) {
-      audio.pause();
-      audio.currentTime = 0;
-      audio.volume = 1;
-      setEnvelopeAudioBlocked(false);
-      return;
-    }
+  const stopEnvelopeAudio = useCallback(
+    (fadeMs = 2400) => {
+      cancelAudioFade();
+      const audio = envelopeAudioRef.current;
+      if (!audio) return;
 
-    const startVol = audio.volume;
-    const steps = 14;
-    const stepMs = Math.max(20, Math.floor(fadeMs / steps));
-    let currentStep = 0;
-
-    fadeIntervalRef.current = setInterval(() => {
-      currentStep += 1;
-      const nextVol = Math.max(0, startVol * (1 - currentStep / steps));
-      audio.volume = nextVol;
-      if (currentStep >= steps) {
-        clearInterval(fadeIntervalRef.current);
-        fadeIntervalRef.current = null;
+      if (audio.paused || fadeMs <= 0) {
         audio.pause();
         audio.currentTime = 0;
         audio.volume = 1;
+        setEnvelopeAudioBlocked(false);
+        return;
       }
-    }, stepMs);
-    setEnvelopeAudioBlocked(false);
-  }, []);
 
-  const playEnvelopeAudio = useCallback(async () => {
-    const audio = envelopeAudioRef.current;
-    if (!audio || isAnimatingRef.current || isOpenedRef.current) return;
-    if (fadeIntervalRef.current) {
-      clearInterval(fadeIntervalRef.current);
-      fadeIntervalRef.current = null;
-    }
-    try {
-      audio.volume = 1;
-      await audio.play();
+      const startVol = audio.volume;
+      const startTime = performance.now();
+
+      const step = (now) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / fadeMs);
+        // Curva cosenoidal suave para desvanecimiento natural (crossfade)
+        const eased = 0.5 * (1 + Math.cos(Math.PI * progress));
+        audio.volume = Math.max(0, startVol * eased);
+
+        if (progress < 1) {
+          audioFadeRafRef.current = requestAnimationFrame(step);
+        } else {
+          audioFadeRafRef.current = null;
+          audio.pause();
+          audio.currentTime = 0;
+          audio.volume = 1;
+        }
+      };
+
+      audioFadeRafRef.current = requestAnimationFrame(step);
       setEnvelopeAudioBlocked(false);
-    } catch {
-      setEnvelopeAudioBlocked(true);
-    }
-  }, []);
+    },
+    [cancelAudioFade]
+  );
 
-  // Reproducir "Ciclo sin fin" automáticamente mientras el sobre está cerrado
+  const playEnvelopeAudio = useCallback(
+    async (fadeInMs = 900) => {
+      const audio = envelopeAudioRef.current;
+      if (!audio || isAnimatingRef.current || isOpenedRef.current) return;
+      cancelAudioFade();
+      try {
+        if (fadeInMs > 0) {
+          audio.volume = 0;
+        } else {
+          audio.volume = 1;
+        }
+        await audio.play();
+        setEnvelopeAudioBlocked(false);
+
+        if (fadeInMs > 0) {
+          const startTime = performance.now();
+          const step = (now) => {
+            const progress = Math.min(1, (now - startTime) / fadeInMs);
+            const eased = 0.5 * (1 - Math.cos(Math.PI * progress));
+            audio.volume = Math.min(1, eased);
+            if (progress < 1) {
+              audioFadeRafRef.current = requestAnimationFrame(step);
+            } else {
+              audioFadeRafRef.current = null;
+            }
+          };
+          audioFadeRafRef.current = requestAnimationFrame(step);
+        }
+      } catch {
+        setEnvelopeAudioBlocked(true);
+      }
+    },
+    [cancelAudioFade]
+  );
+
+  // Reproducir "Ciclo sin fin" automáticamente al pasar la cortina inicial mientras el sobre está cerrado
   useEffect(() => {
-    const shouldPlayEnvelopeSong =
-      !envelopeState.isOpening && !invitationVisible && soundEnabled;
-
-    if (!shouldPlayEnvelopeSong) {
-      stopEnvelopeAudio(envelopeState.isOpening ? 650 : 0);
+    if (!soundEnabled) {
+      stopEnvelopeAudio(250);
       return undefined;
     }
 
-    playEnvelopeAudio();
-
-    // Si el navegador bloqueó el autoplay inicial, iniciar al primer toque fuera del sobre
-    const unlockOnGesture = (e) => {
-      if (isAnimatingRef.current || isOpenedRef.current) return;
-      if (e.target && e.target.closest && e.target.closest('#envelope-trigger')) {
-        return;
-      }
-      playEnvelopeAudio();
-    };
-
-    window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
-    window.addEventListener('keydown', unlockOnGesture);
-
-    return () => {
-      window.removeEventListener('pointerdown', unlockOnGesture);
-      window.removeEventListener('keydown', unlockOnGesture);
-    };
+    if (hasEntered && !envelopeState.isOpening && !invitationVisible) {
+      playEnvelopeAudio(900);
+    }
+    return undefined;
   }, [
+    hasEntered,
     envelopeState.isOpening,
     invitationVisible,
     soundEnabled,
@@ -150,22 +166,24 @@ export default function App() {
     stopEnvelopeAudio,
   ]);
 
+  const handleEnterExperience = useCallback(() => {
+    setHasEntered(true);
+    if (soundEnabled) {
+      playEnvelopeAudio(900);
+    }
+  }, [playEnvelopeAudio, soundEnabled]);
+
   useEffect(
     () => () => {
       clearTimers();
-      if (fadeIntervalRef.current) {
-        clearInterval(fadeIntervalRef.current);
-      }
+      cancelAudioFade();
     },
-    [clearTimers]
+    [clearTimers, cancelAudioFade]
   );
 
   const handleOpenEnvelope = useCallback(() => {
     if (isAnimatingRef.current || isOpenedRef.current) return;
     isAnimatingRef.current = true;
-
-    // Detener suavemente la canción del sobre para dar paso al audio del video
-    stopEnvelopeAudio(650);
 
     playGentleChime(soundEnabled);
     setBurstCount((c) => c + 1);
@@ -187,9 +205,10 @@ export default function App() {
       setEnvelopeState((prev) => ({ ...prev, flapBehind: true }));
     }, 1000);
 
-    // Paso 4: La tarjeta interior se desliza hacia arriba saliendo del sobre
+    // Paso 4: La tarjeta interior se desliza hacia arriba e inicia el crossfade de audio
     schedule(() => {
       setEnvelopeState((prev) => ({ ...prev, cardRising: true }));
+      stopEnvelopeAudio(2400);
     }, 1250);
 
     // Paso 5: Fundido cruzado suave hacia la invitación completa
@@ -246,12 +265,21 @@ export default function App() {
         preload="auto"
       />
 
+      <WelcomeCurtain
+        visible={!hasEntered}
+        babyName={INVITATION_CONFIG.babyName}
+        guest={guest}
+        onEnter={handleEnterExperience}
+      />
+
       <EnvelopeStage
         babyName={INVITATION_CONFIG.babyName}
         guest={guest}
         stageState={envelopeState}
         onOpen={handleOpenEnvelope}
-        audioBlocked={envelopeAudioBlocked && !envelopeState.isOpening && !invitationVisible}
+        audioBlocked={
+          hasEntered && envelopeAudioBlocked && !envelopeState.isOpening && !invitationVisible
+        }
         onEnableAudio={playEnvelopeAudio}
       />
 

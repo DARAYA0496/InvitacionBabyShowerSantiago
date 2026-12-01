@@ -39,22 +39,44 @@ export default function CustomVideoPlayer({
     skipToSeconds != null &&
     skipToSeconds > skipFromSeconds;
 
-  // Reproducción automática desde startSeconds (0:00) al abrir el sobre
+  // Reproducción automática desde startSeconds (0:00) con fade-in suave de audio (crossfade)
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video) return undefined;
 
     if (!autoPlay) {
       video.pause();
+      video.volume = 1;
       if (video.readyState >= 1) {
         video.currentTime = startSeconds;
       }
       setCurrentTime(startSeconds);
       setIsPlaying(false);
-      return;
+      return undefined;
     }
 
     let cancelled = false;
+    let fadeRafId = null;
+
+    const fadeInVideoVolume = (durationMs = 1800) => {
+      const startTime = performance.now();
+      video.volume = 0;
+
+      const step = (now) => {
+        if (cancelled) return;
+        const progress = Math.min(1, (now - startTime) / durationMs);
+        // Curva suave complementaria al fade-out de "Ciclo sin fin"
+        const eased = 0.5 * (1 - Math.cos(Math.PI * progress));
+        video.volume = Math.min(1, eased);
+        if (progress < 1) {
+          fadeRafId = requestAnimationFrame(step);
+        } else {
+          fadeRafId = null;
+        }
+      };
+
+      fadeRafId = requestAnimationFrame(step);
+    };
 
     const startPlayback = async () => {
       if (video.readyState >= 1 && video.currentTime < startSeconds) {
@@ -62,14 +84,17 @@ export default function CustomVideoPlayer({
       }
       try {
         video.muted = false;
+        video.volume = 0;
         await video.play();
         if (!cancelled) {
           setIsMuted(false);
           setIsPlaying(true);
+          fadeInVideoVolume(1800);
         }
       } catch {
         try {
           video.muted = true;
+          video.volume = 1;
           await video.play();
           if (!cancelled) {
             setIsMuted(true);
@@ -87,6 +112,9 @@ export default function CustomVideoPlayer({
 
     return () => {
       cancelled = true;
+      if (fadeRafId) {
+        cancelAnimationFrame(fadeRafId);
+      }
     };
   }, [autoPlay, startSeconds]);
 
