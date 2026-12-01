@@ -1,19 +1,25 @@
-import BlinkingSimba from './BlinkingSimba';
-import Countdown from './Countdown';
-import CustomVideoPlayer from './CustomVideoPlayer';
-import EventDetails from './EventDetails';
+import BlinkingSimba from "./BlinkingSimba";
+import Countdown from "./Countdown";
+import CustomVideoPlayer from "./CustomVideoPlayer";
+import EventDetails from "./EventDetails";
 
 export default function InvitationStage({ config, guest, visible }) {
   return (
     <main
-      className={`invitation-stage ${visible ? 'is-visible' : ''}`}
+      className={`invitation-stage ${visible ? "is-visible" : ""}`}
       id="invitation-stage"
       aria-hidden={!visible}
     >
       {/* Filtro SVG para borde orgánico quemado / gastado del pergamino */}
       <svg className="svg-filters" aria-hidden="true" width="0" height="0">
         <defs>
-          <filter id="burned-parchment-edge" x="-6%" y="-6%" width="112%" height="112%">
+          <filter
+            id="burned-parchment-edge"
+            x="-6%"
+            y="-6%"
+            width="112%"
+            height="112%"
+          >
             <feTurbulence
               type="fractalNoise"
               baseFrequency="0.022"
@@ -43,31 +49,43 @@ export default function InvitationStage({ config, guest, visible }) {
           <div className="invitation-content">
             {/* HERO CON IMAGEN 1: REY LEÓN (SIN BORDE, DIFUMINADO Y PARPADEO) */}
             <header className="inv-hero reveal-item">
-              <p className="inv-quote">“El ciclo de la vida comienza una nueva aventura”</p>
+              <p className="inv-quote">
+                “El nacimiento de nuestro bebé se acerca y con mucho amor e
+                ilusión esperamos su llegada”
+              </p>
 
               <BlinkingSimba src={config.images.hero} />
 
               <p className="inv-kicker">Te invitamos al Baby Shower de</p>
               <h1 className="inv-baby-name">{config.babyName}</h1>
               <p className="inv-parents">
-                Con todo nuestro amor, <span>{config.parentsName}</span>
+                Con todo nuestro cariño, <span>{config.parentsName}</span>
               </p>
 
               {/* Tarjeta personalizada según la URL */}
               {guest.isPersonalized && (
-                <div className="guest-personal-banner" role="region" aria-label="Invitación personalizada">
-                  <span className="guest-banner-label">Invitación especial para</span>
+                <div
+                  className="guest-personal-banner"
+                  role="region"
+                  aria-label="Invitación personalizada"
+                >
+                  <span className="guest-banner-label">
+                    Invitación especial para
+                  </span>
                   <p className="guest-banner-name">{guest.name}</p>
                   {guest.passes && (
                     <p className="guest-banner-passes">
-                      Hemos reservado{' '}
+                      Hemos reservado{" "}
                       <strong>
-                        {guest.passes} {guest.passes === 1 ? 'lugar' : 'lugares'}
-                      </strong>{' '}
-                      para {guest.passes === 1 ? 'ti' : 'ustedes'}
+                        {guest.passes}{" "}
+                        {guest.passes === 1 ? "lugar" : "lugares"}
+                      </strong>{" "}
+                      para {guest.passes === 1 ? "ti" : "ustedes"}
                     </p>
                   )}
-                  {guest.message && <p className="guest-banner-message">{guest.message}</p>}
+                  {guest.message && (
+                    <p className="guest-banner-message">{guest.message}</p>
+                  )}
                 </div>
               )}
 
@@ -81,14 +99,25 @@ export default function InvitationStage({ config, guest, visible }) {
                     strokeLinejoin="round"
                     fill="rgba(250,150,18,0.28)"
                   />
-                  <line x1="5" y1="20" x2="19" y2="20" stroke="#B83E04" strokeWidth="1.6" strokeLinecap="round" />
+                  <line
+                    x1="5"
+                    y1="20"
+                    x2="19"
+                    y2="20"
+                    stroke="#B83E04"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
                 </svg>
                 <span />
               </div>
             </header>
 
             {/* IMAGEN 2: PRESENTACIÓN EN LA ROCA DEL REY */}
-            <section className="inv-section story-scene reveal-item" aria-label="Presentación del pequeño rey">
+            <section
+              className="inv-section story-scene reveal-item"
+              aria-label="Presentación del pequeño rey"
+            >
               <div className="scene-illustration-frame">
                 <img
                   src={config.images.presentation}
@@ -97,7 +126,8 @@ export default function InvitationStage({ config, guest, visible }) {
                 />
               </div>
               <p className="scene-caption">
-                Celebramos con inmensa alegría la llegada de un nuevo miembro a nuestra manada.
+                Celebramos con inmensa alegría la llegada de un nuevo miembro a
+                nuestra manada.
               </p>
             </section>
 
@@ -105,6 +135,8 @@ export default function InvitationStage({ config, guest, visible }) {
             <CustomVideoPlayer
               videoSrc={config.videoSrc}
               startSeconds={config.videoStartSeconds}
+              skipFromSeconds={config.videoSkipFromSeconds}
+              skipToSeconds={config.videoSkipToSeconds}
               posterImage={config.images.presentation}
               autoPlay={visible}
             />
@@ -124,7 +156,9 @@ export default function InvitationStage({ config, guest, visible }) {
                   className="footer-illustration footer-crop-trio"
                 />
               </div>
-              <p className="footer-quote">“Hakuna Matata · Que la alegría te acompañe siempre”</p>
+              <p className="footer-quote">
+                “Hakuna Matata · Que la alegría te acompañe siempre”
+              </p>
               <p className="footer-sign">Te esperamos con mucho cariño</p>
             </footer>
           </div>

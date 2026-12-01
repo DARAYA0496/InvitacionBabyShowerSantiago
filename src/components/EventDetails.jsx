@@ -1,8 +1,11 @@
-import { downloadCalendarFile } from '../utils/calendar';
+import { downloadCalendarFile } from "../utils/calendar";
 
 export default function EventDetails({ config }) {
   return (
-    <section className="inv-section details-section reveal-item" aria-label="Detalles del evento">
+    <section
+      className="inv-section details-section reveal-item"
+      aria-label="Detalles del evento"
+    >
       <p className="inv-kicker">Acompáñanos a celebrar</p>
       <h2 className="section-heading">¿Cuándo y Dónde?</h2>
 
@@ -55,7 +58,6 @@ export default function EventDetails({ config }) {
           </div>
           <span className="schedule-label">Hora</span>
           <p className="schedule-primary">{config.eventTimeDisplay}</p>
-          <p className="schedule-secondary">Recepción y merienda</p>
         </div>
       </div>
 
