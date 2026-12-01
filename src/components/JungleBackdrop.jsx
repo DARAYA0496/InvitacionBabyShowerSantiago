@@ -34,84 +34,89 @@ export default function JungleBackdrop({ active = false }) {
   const bottomRightRotate = useTransform(smoothProgress, [0, 1], [0, active ? -5 : 0]);
 
   return (
-    <div className="jungle-backdrop" aria-hidden="true">
-      <motion.div
-        className="bg-leaf-layer"
-        style={{ x: topLeftX, rotate: topLeftRotate }}
-      >
+    <>
+      <div className="jungle-backdrop" aria-hidden="true">
         <motion.div
-          className="bg-leaf-breeze"
-          animate={{ rotate: [0, 2.2, -1.4, 0], x: [0, 6, -4, 0] }}
-          transition={{ duration: 8.8, repeat: Infinity, ease: 'easeInOut' }}
+          className="bg-leaf-layer"
+          style={{ x: topLeftX, rotate: topLeftRotate }}
         >
-          <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-tl" />
+          <motion.div
+            className="bg-leaf-breeze"
+            animate={{ rotate: [0, 2.2, -1.4, 0], x: [0, 6, -4, 0] }}
+            transition={{ duration: 8.8, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-tl" />
+          </motion.div>
         </motion.div>
-      </motion.div>
 
-      <motion.div
-        className="bg-leaf-layer"
-        style={{ x: topRightX, rotate: topRightRotate }}
-      >
         <motion.div
-          className="bg-leaf-breeze"
-          animate={{ rotate: [0, -2.2, 1.4, 0], x: [0, -6, 4, 0] }}
-          transition={{ duration: 9.6, repeat: Infinity, ease: 'easeInOut' }}
+          className="bg-leaf-layer"
+          style={{ x: topRightX, rotate: topRightRotate }}
         >
-          <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-tr" />
+          <motion.div
+            className="bg-leaf-breeze"
+            animate={{ rotate: [0, -2.2, 1.4, 0], x: [0, -6, 4, 0] }}
+            transition={{ duration: 9.6, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-tr" />
+          </motion.div>
         </motion.div>
-      </motion.div>
 
-      <motion.div
-        className="bg-leaf-layer"
-        style={{ y: midY, x: midLeftX }}
-      >
         <motion.div
-          className="bg-leaf-breeze"
-          animate={{ rotate: [0, 2.6, -1.8, 0], y: [0, 7, -5, 0] }}
-          transition={{ duration: 10.5, repeat: Infinity, ease: 'easeInOut' }}
+          className="bg-leaf-layer"
+          style={{ y: midY, x: midLeftX }}
         >
-          <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-ml" />
+          <motion.div
+            className="bg-leaf-breeze"
+            animate={{ rotate: [0, 2.6, -1.8, 0], y: [0, 7, -5, 0] }}
+            transition={{ duration: 10.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-ml" />
+          </motion.div>
         </motion.div>
-      </motion.div>
 
-      <motion.div
-        className="bg-leaf-layer"
-        style={{ y: midY, x: midRightX }}
-      >
         <motion.div
-          className="bg-leaf-breeze"
-          animate={{ rotate: [0, -2.6, 1.8, 0], y: [0, -7, 5, 0] }}
-          transition={{ duration: 9.8, repeat: Infinity, ease: 'easeInOut' }}
+          className="bg-leaf-layer"
+          style={{ y: midY, x: midRightX }}
         >
-          <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-mr" />
+          <motion.div
+            className="bg-leaf-breeze"
+            animate={{ rotate: [0, -2.6, 1.8, 0], y: [0, -7, 5, 0] }}
+            transition={{ duration: 9.8, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-mr" />
+          </motion.div>
         </motion.div>
-      </motion.div>
+      </div>
 
-      <motion.div
-        className="bg-leaf-layer"
-        style={{ x: bottomLeftX, rotate: bottomLeftRotate }}
-      >
+      {/* Hojas inferiores en primer plano por encima del sobre y de la invitación */}
+      <div className="jungle-foreground-bottom" aria-hidden="true">
         <motion.div
-          className="bg-leaf-breeze"
-          animate={{ rotate: [0, 2, -1.5, 0], x: [0, 6, -4, 0] }}
-          transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
+          className="bg-leaf-layer"
+          style={{ x: bottomLeftX, rotate: bottomLeftRotate }}
         >
-          <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-bl" />
+          <motion.div
+            className="bg-leaf-breeze"
+            animate={{ rotate: [0, 2, -1.5, 0], x: [0, 6, -4, 0] }}
+            transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-bl" />
+          </motion.div>
         </motion.div>
-      </motion.div>
 
-      <motion.div
-        className="bg-leaf-layer"
-        style={{ x: bottomRightX, rotate: bottomRightRotate }}
-      >
         <motion.div
-          className="bg-leaf-breeze"
-          animate={{ rotate: [0, -2, 1.5, 0], x: [0, -6, 4, 0] }}
-          transition={{ duration: 9.2, repeat: Infinity, ease: 'easeInOut' }}
+          className="bg-leaf-layer"
+          style={{ x: bottomRightX, rotate: bottomRightRotate }}
         >
-          <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-br" />
+          <motion.div
+            className="bg-leaf-breeze"
+            animate={{ rotate: [0, -2, 1.5, 0], x: [0, -6, 4, 0] }}
+            transition={{ duration: 9.2, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <img src={LEAF_SRC} alt="" className="bg-leaf bg-leaf-br" />
+          </motion.div>
         </motion.div>
-      </motion.div>
-    </div>
+      </div>
+    </>
   );
 }
