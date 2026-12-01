@@ -287,6 +287,7 @@ export default function App() {
         config={INVITATION_CONFIG}
         guest={guest}
         visible={invitationVisible}
+        preloadTrigger={hasEntered}
       />
     </MotionConfig>
   );

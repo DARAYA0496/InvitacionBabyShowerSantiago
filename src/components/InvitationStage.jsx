@@ -67,9 +67,8 @@ function TypewriterBabyName({ name, visible }) {
   );
 }
 
-function InvitationContent({ config, guest, visible }) {
+function InvitationTopContent({ config, guest, visible }) {
   const storyRef = useRef(null);
-  const footerRef = useRef(null);
 
   // Scroll Morphing & Parallax para la escena de La Roca del Rey
   const { scrollYProgress: storyScroll } = useScroll({
@@ -100,23 +99,8 @@ function InvitationContent({ config, guest, visible }) {
     [0.78, 1.16, 0.86],
   );
 
-  // Parallax de despedida para Simba, Timón y Pumba
-  const { scrollYProgress: footerScroll } = useScroll({
-    target: footerRef,
-    offset: ["start 98%", "start 76%"],
-  });
-  const smoothFooter = useSpring(footerScroll, {
-    stiffness: 105,
-    damping: 22,
-    restDelta: 0.001,
-  });
-  const footerX = useTransform(smoothFooter, [0, 1], [-42, 0]);
-  const footerY = useTransform(smoothFooter, [0, 1], [54, 0]);
-  const footerRotate = useTransform(smoothFooter, [0, 1], [-5.5, 0]);
-  const footerScale = useTransform(smoothFooter, [0, 1], [0.82, 1]);
-
   return (
-    <div className="invitation-content">
+    <>
       {/* HERO CON IMAGEN 1: REY LEÓN (SIN BORDE, DIFUMINADO, PARPADEO Y PARALLAX) */}
       <header className="inv-hero">
         <motion.p
@@ -281,17 +265,30 @@ function InvitationContent({ config, guest, visible }) {
           nuestra manada.
         </motion.p>
       </section>
+    </>
+  );
+}
 
-      {/* VIDEO PERSONALIZADO CON REPRODUCCIÓN AUTOMÁTICA Y SCROLL MORPHING */}
-      <CustomVideoPlayer
-        videoSrc={config.videoSrc}
-        startSeconds={config.videoStartSeconds}
-        skipFromSeconds={config.videoSkipFromSeconds}
-        skipToSeconds={config.videoSkipToSeconds}
-        posterImage={config.images.presentation}
-        autoPlay={visible}
-      />
+function InvitationBottomContent({ config }) {
+  const footerRef = useRef(null);
 
+  // Parallax de despedida para Simba, Timón y Pumba
+  const { scrollYProgress: footerScroll } = useScroll({
+    target: footerRef,
+    offset: ["start 98%", "start 76%"],
+  });
+  const smoothFooter = useSpring(footerScroll, {
+    stiffness: 105,
+    damping: 22,
+    restDelta: 0.001,
+  });
+  const footerX = useTransform(smoothFooter, [0, 1], [-42, 0]);
+  const footerY = useTransform(smoothFooter, [0, 1], [54, 0]);
+  const footerRotate = useTransform(smoothFooter, [0, 1], [-5.5, 0]);
+  const footerScale = useTransform(smoothFooter, [0, 1], [0.82, 1]);
+
+  return (
+    <>
       {/* CUENTA REGRESIVA */}
       <Countdown targetISO={config.eventDateISO} />
 
@@ -332,11 +329,16 @@ function InvitationContent({ config, guest, visible }) {
           Te esperamos con mucho cariño
         </motion.p>
       </footer>
-    </div>
+    </>
   );
 }
 
-export default function InvitationStage({ config, guest, visible }) {
+export default function InvitationStage({
+  config,
+  guest,
+  visible,
+  preloadTrigger = false,
+}) {
   return (
     <main
       className={`invitation-stage ${visible ? "is-visible" : ""}`}
@@ -378,14 +380,28 @@ export default function InvitationStage({ config, guest, visible }) {
           <div className="parchment-grain" aria-hidden="true" />
           <div className="sheet-border" aria-hidden="true" />
 
-          {/* Montar el contenido animado solo al abrir el sobre evita reveals prematuros */}
-          {visible && (
-            <InvitationContent
-              config={config}
-              guest={guest}
-              visible={visible}
+          <div className="invitation-content">
+            {visible && (
+              <InvitationTopContent
+                config={config}
+                guest={guest}
+                visible={visible}
+              />
+            )}
+
+            {/* El video permanece montado desde el inicio para precargarse antes de abrir el sobre */}
+            <CustomVideoPlayer
+              videoSrc={config.videoSrc}
+              startSeconds={config.videoStartSeconds}
+              skipFromSeconds={config.videoSkipFromSeconds}
+              skipToSeconds={config.videoSkipToSeconds}
+              posterImage={config.images.presentation}
+              autoPlay={visible}
+              preloadTrigger={preloadTrigger}
             />
-          )}
+
+            {visible && <InvitationBottomContent config={config} />}
+          </div>
         </article>
       </div>
     </main>

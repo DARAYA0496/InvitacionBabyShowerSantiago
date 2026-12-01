@@ -8,6 +8,7 @@ export default function CustomVideoPlayer({
   skipToSeconds = null,
   posterImage,
   autoPlay,
+  preloadTrigger = false,
 }) {
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
@@ -38,6 +39,15 @@ export default function CustomVideoPlayer({
     skipFromSeconds != null &&
     skipToSeconds != null &&
     skipToSeconds > skipFromSeconds;
+
+  // Forzar precarga temprana del video apenas el usuario interactúa con la cortina inicial
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !preloadTrigger) return;
+    if (video.readyState < 3) {
+      video.load();
+    }
+  }, [preloadTrigger]);
 
   // Reproducción automática desde startSeconds (0:00) con fade-in suave de audio (crossfade)
   useEffect(() => {
@@ -164,6 +174,7 @@ export default function CustomVideoPlayer({
       aria-label="Video especial de la invitación"
     >
       <motion.p
+        key={`kicker-${autoPlay ? 'open' : 'closed'}`}
         className="inv-kicker"
         initial={{ opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -173,6 +184,7 @@ export default function CustomVideoPlayer({
         Un momento especial
       </motion.p>
       <motion.h2
+        key={`heading-${autoPlay ? 'open' : 'closed'}`}
         className="section-heading"
         initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
         whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -211,7 +223,7 @@ export default function CustomVideoPlayer({
             className="cinema-native-video"
             src={encodeURI(videoSrc)}
             playsInline
-            preload="metadata"
+            preload="auto"
             onLoadedMetadata={(e) => {
               const vid = e.currentTarget;
               if (startSeconds > 0 && vid.currentTime < startSeconds) {
