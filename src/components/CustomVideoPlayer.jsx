@@ -40,11 +40,11 @@ export default function CustomVideoPlayer({
     skipToSeconds != null &&
     skipToSeconds > skipFromSeconds;
 
-  // Forzar precarga temprana del video apenas el usuario interactúa con la cortina inicial
+  // Forzar precarga temprana solo si el navegador aún no ha iniciado la descarga
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !preloadTrigger) return;
-    if (video.readyState < 3) {
+    if (video.readyState === 0) {
       video.load();
     }
   }, [preloadTrigger]);

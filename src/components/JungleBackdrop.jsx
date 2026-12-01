@@ -1,6 +1,6 @@
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 
-const LEAF_SRC = '/assets/jungle-leaves.jpg';
+const LEAF_SRC = '/assets/jungle-leaves-transparent.png';
 
 /**
  * Fondo panorámico de hojas tropicales ancladas a los bordes.
