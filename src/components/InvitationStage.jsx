@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import {
+  motion,
+  useInView,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import BlinkingSimba from "./BlinkingSimba";
 import Countdown from "./Countdown";
 import CustomVideoPlayer from "./CustomVideoPlayer";
@@ -8,19 +14,27 @@ import EventDetails from "./EventDetails";
 const SILK_EASE = [0.22, 1, 0.36, 1];
 
 function TypewriterBabyName({ name, visible }) {
+  const headingRef = useRef(null);
+  const hasPlayedOnceRef = useRef(false);
+  const isInView = useInView(headingRef, { once: false, amount: 0.3 });
+
   const letters = Array.from(name);
   const [typedCount, setTypedCount] = useState(0);
   const [showCursor, setShowCursor] = useState(true);
+  const [isFinished, setIsFinished] = useState(false);
 
   useEffect(() => {
-    if (!visible) {
+    if (!visible || !isInView) {
       setTypedCount(0);
       setShowCursor(true);
+      setIsFinished(false);
       return undefined;
     }
 
     let intervalId = null;
     let hideCursorId = null;
+    const initialDelay = hasPlayedOnceRef.current ? 90 : 480;
+    hasPlayedOnceRef.current = true;
 
     const startDelayId = setTimeout(() => {
       let index = 0;
@@ -29,27 +43,56 @@ function TypewriterBabyName({ name, visible }) {
         setTypedCount(index);
         if (index >= letters.length) {
           clearInterval(intervalId);
+          setIsFinished(true);
           hideCursorId = setTimeout(() => setShowCursor(false), 900);
         }
-      }, 135);
-    }, 520);
+      }, 125);
+    }, initialDelay);
 
     return () => {
       clearTimeout(startDelayId);
       if (intervalId) clearInterval(intervalId);
       if (hideCursorId) clearTimeout(hideCursorId);
     };
-  }, [visible, letters.length]);
+  }, [visible, isInView, letters.length]);
 
   return (
-    <h1 className="inv-baby-name inv-baby-name-typing" aria-label={name}>
+    <motion.h1
+      ref={headingRef}
+      className="inv-baby-name inv-baby-name-typing"
+      aria-label={name}
+      animate={
+        isFinished
+          ? {
+              x: [0, -6, 6, -4.5, 4.5, -2, 2, 0],
+              rotate: [0, -3.5, 3.5, -2.4, 2.4, -1, 1, 0],
+              scale: [1, 1.07, 1.03, 1.06, 1.02, 1],
+            }
+          : { x: 0, rotate: 0, scale: 1 }
+      }
+      transition={
+        isFinished
+          ? {
+              duration: 0.75,
+              ease: "easeInOut",
+              repeat: Infinity,
+              repeatDelay: 5,
+            }
+          : { duration: 0.2 }
+      }
+    >
       <span aria-hidden="true">
         {letters.slice(0, typedCount).map((char, idx) => (
           <motion.span
             key={`${char}-${idx}`}
             className="baby-name-char"
-            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            initial={{
+              opacity: 0,
+              y: 12,
+              rotate: idx % 2 === 0 ? -8 : 8,
+              filter: "blur(4px)",
+            }}
+            animate={{ opacity: 1, y: 0, rotate: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.24, ease: SILK_EASE }}
           >
             {char === " " ? "\u00A0" : char}
@@ -63,12 +106,90 @@ function TypewriterBabyName({ name, visible }) {
           />
         )}
       </span>
-    </h1>
+    </motion.h1>
+  );
+}
+
+function GuestPersonalBanner({ guest }) {
+  const bannerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: bannerRef,
+    offset: ["start 94%", "end 8%"],
+  });
+  const smoothBanner = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 22,
+    restDelta: 0.001,
+  });
+
+  // Desvanecimiento progresivo continuo al hacer scroll (hacia abajo y hacia arriba)
+  const bannerOpacity = useTransform(smoothBanner, [0, 0.24, 0.72, 1], [0, 1, 1, 0]);
+  const bannerScale = useTransform(smoothBanner, [0, 0.26, 0.72, 1], [0.76, 1, 1, 0.8]);
+  const bannerY = useTransform(smoothBanner, [0, 0.26, 0.72, 1], [54, 0, 0, -48]);
+  const bannerRotateX = useTransform(smoothBanner, [0, 0.26, 0.72, 1], [18, 0, 0, -16]);
+  const bannerFilter = useTransform(
+    smoothBanner,
+    [0, 0.24, 0.74, 1],
+    ["blur(10px)", "blur(0px)", "blur(0px)", "blur(9px)"],
+  );
+
+  return (
+    <motion.div
+      ref={bannerRef}
+      className="guest-personal-banner"
+      role="region"
+      aria-label="Invitación personalizada"
+      style={{
+        opacity: bannerOpacity,
+        scale: bannerScale,
+        y: bannerY,
+        rotateX: bannerRotateX,
+        filter: bannerFilter,
+        transformPerspective: 900,
+      }}
+    >
+      <span className="guest-banner-label">Invitación especial para</span>
+      <p className="guest-banner-name">{guest.name}</p>
+      {guest.passes && (
+        <p className="guest-banner-passes">
+          Hemos reservado{" "}
+          <strong>
+            {guest.passes} {guest.passes === 1 ? "lugar" : "lugares"}
+          </strong>{" "}
+          {/\bfamilia\b/i.test(guest.name || "")
+            ? "para compartir con ustedes este día tan especial"
+            : "para que nos acompañes en este día tan especial"}
+        </p>
+      )}
+      {guest.message && (
+        <p className="guest-banner-message">{guest.message}</p>
+      )}
+    </motion.div>
   );
 }
 
 function InvitationTopContent({ config, guest, visible }) {
+  const heroTitleRef = useRef(null);
   const storyRef = useRef(null);
+
+  // Desvanecimiento continuo ligado al scroll para el bloque de título (kicker + SANTIAGO + papás)
+  const { scrollYProgress: heroTitleScroll } = useScroll({
+    target: heroTitleRef,
+    offset: ["start 92%", "end 8%"],
+  });
+  const smoothHeroTitle = useSpring(heroTitleScroll, {
+    stiffness: 110,
+    damping: 22,
+    restDelta: 0.001,
+  });
+  const heroTitleOpacity = useTransform(smoothHeroTitle, [0, 0.22, 0.72, 1], [0, 1, 1, 0]);
+  const heroTitleScale = useTransform(smoothHeroTitle, [0, 0.24, 0.72, 1], [0.8, 1, 1, 0.82]);
+  const heroTitleY = useTransform(smoothHeroTitle, [0, 0.24, 0.72, 1], [44, 0, 0, -46]);
+  const heroTitleFilter = useTransform(
+    smoothHeroTitle,
+    [0, 0.22, 0.74, 1],
+    ["blur(10px)", "blur(0px)", "blur(0px)", "blur(9px)"],
+  );
 
   // Scroll Morphing & Parallax para la escena de La Roca del Rey
   const { scrollYProgress: storyScroll } = useScroll({
@@ -80,23 +201,23 @@ function InvitationTopContent({ config, guest, visible }) {
     damping: 26,
     restDelta: 0.001,
   });
-  const storyScale = useTransform(smoothStory, [0, 0.5, 1], [0.82, 1.09, 0.92]);
-  const storyY = useTransform(smoothStory, [0, 0.5, 1], [52, 0, -42]);
-  const storyRotate = useTransform(smoothStory, [0, 0.5, 1], [-2.4, 0, 1.8]);
+  const storyScale = useTransform(smoothStory, [0, 0.5, 1], [0.64, 1.2, 0.8]);
+  const storyY = useTransform(smoothStory, [0, 0.5, 1], [104, 0, -84]);
+  const storyRotate = useTransform(smoothStory, [0, 0.5, 1], [-7.5, 0, 5.5]);
   const storyOpacity = useTransform(
     smoothStory,
     [0, 0.28, 0.84, 1],
-    [0.2, 1, 1, 0.78],
+    [0.06, 1, 1, 0.55],
   );
   const storyGlowOpacity = useTransform(
     smoothStory,
     [0, 0.5, 1],
-    [0.12, 1, 0.2],
+    [0.04, 1, 0.1],
   );
   const storyGlowScale = useTransform(
     smoothStory,
     [0, 0.5, 1],
-    [0.78, 1.16, 0.86],
+    [0.55, 1.4, 0.7],
   );
 
   return (
@@ -105,9 +226,10 @@ function InvitationTopContent({ config, guest, visible }) {
       <header className="inv-hero">
         <motion.p
           className="inv-quote"
-          initial={{ opacity: 0, y: 14 }}
-          animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-          transition={{ duration: 0.7, delay: 0.08, ease: SILK_EASE }}
+          initial={{ opacity: 0, y: 34, scale: 0.9, filter: "blur(8px)" }}
+          whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          viewport={{ once: false, amount: 0.25 }}
+          transition={{ duration: 0.72, ease: SILK_EASE }}
         >
           “El nacimiento de nuestro rey se acerca y con mucha ilusión esperamos
           su llegada”
@@ -115,91 +237,64 @@ function InvitationTopContent({ config, guest, visible }) {
 
         <BlinkingSimba src={config.images.hero} visible={visible} />
 
-        <motion.p
-          className="inv-kicker"
-          initial={{ opacity: 0, y: 14 }}
-          animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-          transition={{ duration: 0.65, delay: 0.34, ease: SILK_EASE }}
+        <motion.div
+          ref={heroTitleRef}
+          style={{
+            position: "relative",
+            opacity: heroTitleOpacity,
+            scale: heroTitleScale,
+            y: heroTitleY,
+            filter: heroTitleFilter,
+            willChange: "transform, opacity, filter",
+          }}
         >
-          Te invitamos al Baby Shower de
-        </motion.p>
-
-        <TypewriterBabyName name={config.babyName} visible={visible} />
-
-        <motion.p
-          className="inv-parents"
-          initial={{ opacity: 0, y: 14, filter: "blur(5px)" }}
-          animate={
-            visible
-              ? { opacity: 1, y: 0, filter: "blur(0px)" }
-              : { opacity: 0, y: 14, filter: "blur(5px)" }
-          }
-          transition={{ duration: 0.72, delay: 0.6, ease: SILK_EASE }}
-        >
-          Con todo nuestro amor, <span>{config.parentsName}</span>
-        </motion.p>
-
-        {/* Tarjeta personalizada según la URL */}
-        {guest.isPersonalized && (
-          <motion.div
-            className="guest-personal-banner"
-            role="region"
-            aria-label="Invitación personalizada"
-            initial={{ opacity: 0, scale: 0.93, y: 18 }}
-            animate={
-              visible
-                ? { opacity: 1, scale: 1, y: 0 }
-                : { opacity: 0, scale: 0.93, y: 18 }
-            }
-            transition={{
-              type: "spring",
-              stiffness: 120,
-              damping: 18,
-              delay: 0.72,
-            }}
+          <motion.p
+            className="inv-kicker"
+            initial={{ opacity: 0, y: 28, scale: 0.9 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: false, amount: 0.25 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: SILK_EASE }}
           >
-            <span className="guest-banner-label">Invitación especial para</span>
-            <p className="guest-banner-name">{guest.name}</p>
-            {guest.passes && (
-              <p className="guest-banner-passes">
-                Hemos reservado{" "}
-                <strong>
-                  {guest.passes} {guest.passes === 1 ? "lugar" : "lugares"}
-                </strong>{" "}
-                para {guest.passes === 1 ? "ti" : "ustedes"}
-              </p>
-            )}
-            {guest.message && (
-              <p className="guest-banner-message">{guest.message}</p>
-            )}
-          </motion.div>
-        )}
+            Te invitamos al Baby Shower de
+          </motion.p>
+
+          <TypewriterBabyName name={config.babyName} visible={visible} />
+
+          <motion.p
+            className="inv-parents"
+            initial={{ opacity: 0, y: 30, scale: 0.9, filter: "blur(8px)" }}
+            whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            viewport={{ once: false, amount: 0.25 }}
+            transition={{ duration: 0.72, delay: 0.12, ease: SILK_EASE }}
+          >
+            Con todo nuestro amor, <span>{config.parentsName}</span>
+          </motion.p>
+        </motion.div>
+
+        {/* Tarjeta personalizada según la URL con desvanecimiento ligado al scroll */}
+        {guest.isPersonalized && <GuestPersonalBanner guest={guest} />}
 
         <div className="savannah-divider" aria-hidden="true">
           <motion.span
             style={{ transformOrigin: "right center" }}
             initial={{ scaleX: 0, opacity: 0 }}
-            animate={
-              visible ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }
-            }
-            transition={{ duration: 0.85, delay: 0.78, ease: SILK_EASE }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            viewport={{ once: false, amount: 0.25 }}
+            transition={{ duration: 0.85, delay: 0.08, ease: SILK_EASE }}
           />
           <motion.svg
             width="26"
             height="26"
             viewBox="0 0 24 24"
             fill="none"
-            initial={{ scale: 0.5, rotate: -14, opacity: 0 }}
-            animate={
-              visible
-                ? { scale: 1, rotate: 0, opacity: 1 }
-                : { scale: 0.5, rotate: -14, opacity: 0 }
-            }
+            initial={{ scale: 0.25, rotate: -45, opacity: 0 }}
+            whileInView={{ scale: 1, rotate: 0, opacity: 1 }}
+            viewport={{ once: false, amount: 0.25 }}
             transition={{
               type: "spring",
-              stiffness: 180,
-              damping: 16,
-              delay: 0.84,
+              stiffness: 170,
+              damping: 12,
+              delay: 0.14,
             }}
           >
             <path
@@ -222,10 +317,9 @@ function InvitationTopContent({ config, guest, visible }) {
           <motion.span
             style={{ transformOrigin: "left center" }}
             initial={{ scaleX: 0, opacity: 0 }}
-            animate={
-              visible ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }
-            }
-            transition={{ duration: 0.85, delay: 0.78, ease: SILK_EASE }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            viewport={{ once: false, amount: 0.25 }}
+            transition={{ duration: 0.85, delay: 0.08, ease: SILK_EASE }}
           />
         </div>
       </header>
@@ -256,9 +350,9 @@ function InvitationTopContent({ config, guest, visible }) {
         </div>
         <motion.p
           className="scene-caption"
-          initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, amount: 0.5 }}
+          initial={{ opacity: 0, y: 40, scale: 0.86, filter: "blur(8px)" }}
+          whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          viewport={{ once: false, amount: 0.25 }}
           transition={{ duration: 0.78, ease: SILK_EASE }}
         >
           Celebramos con inmensa alegría la llegada de un nuevo miembro a
@@ -282,10 +376,10 @@ function InvitationBottomContent({ config }) {
     damping: 22,
     restDelta: 0.001,
   });
-  const footerX = useTransform(smoothFooter, [0, 1], [-42, 0]);
-  const footerY = useTransform(smoothFooter, [0, 1], [54, 0]);
-  const footerRotate = useTransform(smoothFooter, [0, 1], [-5.5, 0]);
-  const footerScale = useTransform(smoothFooter, [0, 1], [0.82, 1]);
+  const footerX = useTransform(smoothFooter, [0, 1], [-92, 0]);
+  const footerY = useTransform(smoothFooter, [0, 1], [100, 0]);
+  const footerRotate = useTransform(smoothFooter, [0, 1], [-12, 0]);
+  const footerScale = useTransform(smoothFooter, [0, 1], [0.64, 1]);
 
   return (
     <>
@@ -312,18 +406,18 @@ function InvitationBottomContent({ config }) {
         </div>
         <motion.p
           className="footer-quote"
-          initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, amount: 0.5 }}
+          initial={{ opacity: 0, y: 36, scale: 0.86, filter: "blur(8px)" }}
+          whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          viewport={{ once: false, amount: 0.25 }}
           transition={{ duration: 0.78, ease: SILK_EASE }}
         >
           “Hakuna Matata · Que la alegría te acompañe siempre”
         </motion.p>
         <motion.p
           className="footer-sign"
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.5 }}
+          initial={{ opacity: 0, y: 28, scale: 0.9 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: false, amount: 0.25 }}
           transition={{ duration: 0.7, delay: 0.14, ease: SILK_EASE }}
         >
           Te esperamos con mucho cariño

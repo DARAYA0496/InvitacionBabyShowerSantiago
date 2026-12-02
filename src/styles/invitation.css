@@ -298,13 +298,14 @@ body.locked {
 
 .welcome-title {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(2rem, 8.5vw, 2.75rem);
+  font-size: clamp(1.65rem, 6.8vw, 2.35rem);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--sol-sabana);
-  line-height: 1.1;
+  line-height: 1.18;
   text-shadow: 0 4px 16px rgba(32, 7, 4, 0.45);
   margin-bottom: 12px;
+  overflow-wrap: break-word;
 }
 
 .welcome-subtitle {
@@ -1080,12 +1081,14 @@ body.locked {
 
 /* Tarjeta personalizada por URL */
 .guest-personal-banner {
+  position: relative;
   margin: 24px auto 4px;
   max-width: 440px;
   padding: 16px 22px;
   border-radius: 18px;
   background: linear-gradient(180deg, rgba(252, 235, 52, 0.16) 0%, rgba(250, 150, 18, 0.14) 100%);
   border: 1.5px solid rgba(250, 150, 18, 0.5);
+  will-change: transform, opacity, filter;
 }
 
 .guest-banner-label {

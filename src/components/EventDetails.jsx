@@ -16,10 +16,11 @@ export default function EventDetails({ config }) {
     restDelta: 0.001,
   });
 
-  // Scroll Morphing para la placa real del lugar
-  const plaqueScale = useTransform(smoothPlaque, [0, 1], [0.85, 1]);
-  const plaqueY = useTransform(smoothPlaque, [0, 1], [54, 0]);
-  const plaqueOpacity = useTransform(smoothPlaque, [0, 0.45, 1], [0.22, 0.9, 1]);
+  // Scroll Morphing muy pronunciado para la placa real del lugar
+  const plaqueScale = useTransform(smoothPlaque, [0, 1], [0.68, 1]);
+  const plaqueY = useTransform(smoothPlaque, [0, 1], [104, 0]);
+  const plaqueRotateX = useTransform(smoothPlaque, [0, 1], [24, 0]);
+  const plaqueOpacity = useTransform(smoothPlaque, [0, 0.45, 1], [0.08, 0.85, 1]);
 
   return (
     <section
@@ -28,37 +29,37 @@ export default function EventDetails({ config }) {
     >
       <motion.p
         className="inv-kicker"
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.45 }}
+        initial={{ opacity: 0, y: 26, scale: 0.9 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: false, amount: 0.25 }}
         transition={{ duration: 0.62, ease: SILK_EASE }}
       >
         Acompáñanos a celebrar
       </motion.p>
       <motion.h2
         className="section-heading"
-        initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-        viewport={{ once: true, amount: 0.45 }}
+        initial={{ opacity: 0, y: 34, scale: 0.88, filter: 'blur(8px)' }}
+        whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+        viewport={{ once: false, amount: 0.25 }}
         transition={{ duration: 0.72, delay: 0.08, ease: SILK_EASE }}
       >
         ¿Cuándo y Dónde?
       </motion.h2>
 
-      {/* Banda editorial de Fecha y Hora con entrada convergente */}
+      {/* Banda editorial de Fecha y Hora con entrada convergente exagerada en ambas direcciones */}
       <div className="savannah-schedule-band">
         <motion.div
           className="schedule-col"
-          initial={{ opacity: 0, x: -46, scale: 0.92 }}
-          whileInView={{ opacity: 1, x: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ type: 'spring', stiffness: 115, damping: 15 }}
+          initial={{ opacity: 0, x: -100, scale: 0.76, rotate: -7 }}
+          whileInView={{ opacity: 1, x: 0, scale: 1, rotate: 0 }}
+          viewport={{ once: false, amount: 0.22 }}
+          transition={{ type: 'spring', stiffness: 110, damping: 11 }}
         >
           <motion.div
             className="schedule-medallion"
             aria-hidden="true"
-            whileHover={{ scale: 1.12, rotate: -10 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+            whileHover={{ scale: 1.15, rotate: -12 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 12 }}
           >
             <svg
               width="22"
@@ -84,34 +85,34 @@ export default function EventDetails({ config }) {
         <motion.div
           className="schedule-divider"
           aria-hidden="true"
-          initial={{ opacity: 0, scale: 0.4 }}
+          initial={{ opacity: 0, scale: 0.2 }}
           whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.72, delay: 0.1, ease: SILK_EASE }}
+          viewport={{ once: false, amount: 0.22 }}
+          transition={{ duration: 0.75, delay: 0.1, ease: SILK_EASE }}
         >
           <span className="schedule-divider-line" />
           <motion.span
             className="schedule-divider-gem"
-            initial={{ rotate: 45 }}
-            whileInView={{ rotate: 405 }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 1.05, delay: 0.14, ease: SILK_EASE }}
+            initial={{ rotate: 45, scale: 0.25 }}
+            whileInView={{ rotate: 765, scale: 1 }}
+            viewport={{ once: false, amount: 0.22 }}
+            transition={{ duration: 1.2, delay: 0.14, ease: SILK_EASE }}
           />
           <span className="schedule-divider-line" />
         </motion.div>
 
         <motion.div
           className="schedule-col"
-          initial={{ opacity: 0, x: 46, scale: 0.92 }}
-          whileInView={{ opacity: 1, x: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ type: 'spring', stiffness: 115, damping: 15, delay: 0.08 }}
+          initial={{ opacity: 0, x: 100, scale: 0.76, rotate: 7 }}
+          whileInView={{ opacity: 1, x: 0, scale: 1, rotate: 0 }}
+          viewport={{ once: false, amount: 0.22 }}
+          transition={{ type: 'spring', stiffness: 110, damping: 11, delay: 0.08 }}
         >
           <motion.div
             className="schedule-medallion"
             aria-hidden="true"
-            whileHover={{ scale: 1.12, rotate: 10 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+            whileHover={{ scale: 1.15, rotate: 12 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 12 }}
           >
             <svg
               width="22"
@@ -132,24 +133,26 @@ export default function EventDetails({ config }) {
         </motion.div>
       </div>
 
-      {/* Placa real de Lugar con Scroll Morphing e interacción táctil */}
+      {/* Placa real de Lugar con Scroll Morphing 3D e interacción táctil */}
       <motion.div
         ref={plaqueRef}
         className="savannah-venue-plaque"
         style={{
           scale: plaqueScale,
           y: plaqueY,
+          rotateX: plaqueRotateX,
           opacity: plaqueOpacity,
+          transformPerspective: 900,
         }}
       >
         <div className="venue-plaque-inner">
           <motion.div
             className="venue-pin-badge"
             aria-hidden="true"
-            initial={{ y: -8, scale: 0.85 }}
-            whileInView={{ y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ type: 'spring', stiffness: 220, damping: 14 }}
+            initial={{ y: -34, scale: 0.35, rotate: -28 }}
+            whileInView={{ y: 0, scale: 1, rotate: 0 }}
+            viewport={{ once: false, amount: 0.3 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 9 }}
           >
             <svg
               width="22"

@@ -118,7 +118,6 @@ export default function EnvelopeStage({
       )}
 
       <div className="envelope-intro-header">
-        <p className="eyebrow">Tienes una invitación especial</p>
         <h1 className="stage-title">Un Pequeño Rey Está en Camino</h1>
         {guest.isPersonalized && (
           <p className="envelope-recipient">

@@ -16,6 +16,7 @@ export default function CustomVideoPlayer({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(startSeconds);
+  const [hasStartedPlayback, setHasStartedPlayback] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -27,13 +28,14 @@ export default function CustomVideoPlayer({
     restDelta: 0.001,
   });
 
-  // Scroll Morphing: de silueta orgánica compacta al formato cinematográfico difuminado
-  const frameScale = useTransform(smoothScroll, [0, 1], [0.78, 1]);
-  const frameY = useTransform(smoothScroll, [0, 1], [56, 0]);
-  const frameOpacity = useTransform(smoothScroll, [0, 0.45, 1], [0.22, 0.88, 1]);
-  const mediaRadius = useTransform(smoothScroll, [0, 1], [120, 36]);
-  const glowScale = useTransform(smoothScroll, [0, 1], [0.72, 1.15]);
-  const glowOpacity = useTransform(smoothScroll, [0, 1], [0.18, 1]);
+  // Scroll Morphing dramático: de silueta ovalada compacta con inclinación 3D al formato difuminado completo
+  const frameScale = useTransform(smoothScroll, [0, 1], [0.6, 1]);
+  const frameY = useTransform(smoothScroll, [0, 1], [108, 0]);
+  const frameRotateX = useTransform(smoothScroll, [0, 1], [22, 0]);
+  const frameOpacity = useTransform(smoothScroll, [0, 0.45, 1], [0.06, 0.82, 1]);
+  const mediaRadius = useTransform(smoothScroll, [0, 1], [190, 36]);
+  const glowScale = useTransform(smoothScroll, [0, 1], [0.5, 1.32]);
+  const glowOpacity = useTransform(smoothScroll, [0, 1], [0.08, 1]);
 
   const hasSkipWindow =
     skipFromSeconds != null &&
@@ -49,12 +51,46 @@ export default function CustomVideoPlayer({
     }
   }, [preloadTrigger]);
 
-  // Reproducción automática desde startSeconds (0:00) con fade-in suave de audio (crossfade)
+  // Observar la sección del video SOLO después de abrir el sobre y asentar el layout real
+  useEffect(() => {
+    if (!autoPlay) {
+      setHasStartedPlayback(false);
+      return undefined;
+    }
+
+    if (hasStartedPlayback) return undefined;
+
+    let observer = null;
+    const attachTimer = setTimeout(() => {
+      const target = sectionRef.current;
+      if (!target) return;
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (entry && entry.isIntersecting) {
+            setHasStartedPlayback(true);
+            observer?.disconnect();
+          }
+        },
+        { threshold: 0.35 }
+      );
+
+      observer.observe(target);
+    }, 350);
+
+    return () => {
+      clearTimeout(attachTimer);
+      observer?.disconnect();
+    };
+  }, [autoPlay, hasStartedPlayback]);
+
+  // Reproducción automática desde startSeconds (0:00) con fade-in suave al aparecer la sección
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return undefined;
 
-    if (!autoPlay) {
+    if (!autoPlay || !hasStartedPlayback) {
       video.pause();
       video.volume = 1;
       if (video.readyState >= 1) {
@@ -126,13 +162,17 @@ export default function CustomVideoPlayer({
         cancelAnimationFrame(fadeRafId);
       }
     };
-  }, [autoPlay, startSeconds]);
+  }, [autoPlay, hasStartedPlayback, startSeconds]);
 
   const togglePlay = async () => {
     const video = videoRef.current;
     if (!video) return;
+    if (!hasStartedPlayback) {
+      setHasStartedPlayback(true);
+    }
     if (video.paused) {
       try {
+        video.volume = 1;
         await video.play();
         setIsPlaying(true);
       } catch {
@@ -176,9 +216,9 @@ export default function CustomVideoPlayer({
       <motion.p
         key={`kicker-${autoPlay ? 'open' : 'closed'}`}
         className="inv-kicker"
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.4 }}
+        initial={{ opacity: 0, y: 26, scale: 0.9 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: false, amount: 0.25 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
         Un momento especial
@@ -186,9 +226,9 @@ export default function CustomVideoPlayer({
       <motion.h2
         key={`heading-${autoPlay ? 'open' : 'closed'}`}
         className="section-heading"
-        initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-        viewport={{ once: true, amount: 0.4 }}
+        initial={{ opacity: 0, y: 34, scale: 0.88, filter: 'blur(8px)' }}
+        whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+        viewport={{ once: false, amount: 0.25 }}
         transition={{ duration: 0.72, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
       >
         Nuestra Historia Comienza
@@ -196,7 +236,13 @@ export default function CustomVideoPlayer({
 
       <motion.div
         className={`cinema-frame ${isPlaying ? 'is-playing' : ''}`}
-        style={{ scale: frameScale, y: frameY, opacity: frameOpacity }}
+        style={{
+          scale: frameScale,
+          y: frameY,
+          rotateX: frameRotateX,
+          opacity: frameOpacity,
+          transformPerspective: 900,
+        }}
         onClick={togglePlay}
         role="button"
         tabIndex={0}

@@ -35,6 +35,10 @@ export default function App() {
   const isOpenedRef = useRef(false);
   const timersRef = useRef([]);
   const envelopeAudioRef = useRef(null);
+  const audioCtxRef = useRef(null);
+  const gainNodeRef = useRef(null);
+  const mediaSourceRef = useRef(null);
+  const audioStopTimerRef = useRef(null);
   const audioFadeRafRef = useRef(null);
 
   const { scrollYProgress } = useScroll();
@@ -69,31 +73,124 @@ export default function App() {
       cancelAnimationFrame(audioFadeRafRef.current);
       audioFadeRafRef.current = null;
     }
+    if (audioStopTimerRef.current) {
+      clearTimeout(audioStopTimerRef.current);
+      audioStopTimerRef.current = null;
+    }
+  }, []);
+
+  // Conecta el <audio> a un GainNode de Web Audio API para que el fade funcione también en iOS Safari
+  const ensureAudioGraph = useCallback(() => {
+    const audio = envelopeAudioRef.current;
+    if (!audio) return null;
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new AudioCtx();
+    }
+    const ctx = audioCtxRef.current;
+
+    if (!mediaSourceRef.current) {
+      try {
+        const source = ctx.createMediaElementSource(audio);
+        const gain = ctx.createGain();
+        gain.gain.value = 1;
+        source.connect(gain);
+        gain.connect(ctx.destination);
+        mediaSourceRef.current = source;
+        gainNodeRef.current = gain;
+      } catch {
+        return null;
+      }
+    }
+
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
+    return { ctx, gain: gainNodeRef.current };
   }, []);
 
   const stopEnvelopeAudio = useCallback(
-    (fadeMs = 2400) => {
+    (fadeMs = 3200) => {
       cancelAudioFade();
       const audio = envelopeAudioRef.current;
       if (!audio) return;
+
+      const graph =
+        audioCtxRef.current && gainNodeRef.current
+          ? { ctx: audioCtxRef.current, gain: gainNodeRef.current }
+          : null;
 
       if (audio.paused || fadeMs <= 0) {
         audio.pause();
         audio.currentTime = 0;
         audio.volume = 1;
+        if (graph) {
+          const now = graph.ctx.currentTime;
+          graph.gain.gain.cancelScheduledValues(now);
+          graph.gain.gain.setValueAtTime(1, now);
+        }
         setEnvelopeAudioBlocked(false);
         return;
       }
 
+      if (graph) {
+        const { ctx, gain } = graph;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        const now = ctx.currentTime;
+        const durationSec = fadeMs / 1000;
+        const currentGain = Math.max(0.05, Math.min(1, gain.gain.value || 1));
+
+        // Curva gradual y perceptible: baja poco a poco durante toda la apertura del sobre hasta 0
+        const curve = new Float32Array([
+          currentGain,
+          currentGain * 0.88,
+          currentGain * 0.74,
+          currentGain * 0.58,
+          currentGain * 0.42,
+          currentGain * 0.28,
+          currentGain * 0.16,
+          currentGain * 0.08,
+          currentGain * 0.02,
+          0,
+        ]);
+
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(currentGain, now);
+        try {
+          gain.gain.setValueCurveAtTime(curve, now, durationSec);
+        } catch {
+          gain.gain.linearRampToValueAtTime(0, now + durationSec);
+        }
+
+        audioStopTimerRef.current = setTimeout(() => {
+          audioStopTimerRef.current = null;
+          audio.pause();
+          audio.currentTime = 0;
+          const resetNow = ctx.currentTime;
+          gain.gain.cancelScheduledValues(resetNow);
+          gain.gain.setValueAtTime(1, resetNow);
+        }, fadeMs + 100);
+
+        setEnvelopeAudioBlocked(false);
+        return;
+      }
+
+      // Fallback para navegadores sin Web Audio API
       const startVol = audio.volume;
       const startTime = performance.now();
 
       const step = (now) => {
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / fadeMs);
-        // Curva cosenoidal suave para desvanecimiento natural (crossfade)
-        const eased = 0.5 * (1 + Math.cos(Math.PI * progress));
-        audio.volume = Math.max(0, startVol * eased);
+        // Curva suave gradual (lineal-cuadrática leve) para que se escuche bajar poco a poco
+        const remaining = 1 - progress;
+        audio.volume = Math.max(0, startVol * remaining * remaining);
 
         if (progress < 1) {
           audioFadeRafRef.current = requestAnimationFrame(step);
@@ -115,8 +212,27 @@ export default function App() {
     async (fadeInMs = 900) => {
       const audio = envelopeAudioRef.current;
       if (!audio || isAnimatingRef.current || isOpenedRef.current) return;
+      if (!audio.paused && !audioStopTimerRef.current) return;
       cancelAudioFade();
+
+      const graph = ensureAudioGraph();
       try {
+        if (graph) {
+          const { ctx, gain } = graph;
+          const now = ctx.currentTime;
+          audio.volume = 1;
+          gain.gain.cancelScheduledValues(now);
+          if (fadeInMs > 0) {
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(1, now + fadeInMs / 1000);
+          } else {
+            gain.gain.setValueAtTime(1, now);
+          }
+          await audio.play();
+          setEnvelopeAudioBlocked(false);
+          return;
+        }
+
         if (fadeInMs > 0) {
           audio.volume = 0;
         } else {
@@ -143,7 +259,7 @@ export default function App() {
         setEnvelopeAudioBlocked(true);
       }
     },
-    [cancelAudioFade]
+    [cancelAudioFade, ensureAudioGraph]
   );
 
   // Reproducir "Ciclo sin fin" automáticamente al pasar la cortina inicial mientras el sobre está cerrado
@@ -185,6 +301,9 @@ export default function App() {
     if (isAnimatingRef.current || isOpenedRef.current) return;
     isAnimatingRef.current = true;
 
+    // Desvanecer gradualmente "Ciclo sin fin" durante 3.2 s hasta apagarse al entrar a la invitación
+    stopEnvelopeAudio(3200);
+
     playGentleChime(soundEnabled);
     setBurstCount((c) => c + 1);
 
@@ -205,10 +324,9 @@ export default function App() {
       setEnvelopeState((prev) => ({ ...prev, flapBehind: true }));
     }, 1000);
 
-    // Paso 4: La tarjeta interior se desliza hacia arriba e inicia el crossfade de audio
+    // Paso 4: La tarjeta interior se desliza hacia arriba saliendo del sobre
     schedule(() => {
       setEnvelopeState((prev) => ({ ...prev, cardRising: true }));
-      stopEnvelopeAudio(2400);
     }, 1250);
 
     // Paso 5: Fundido cruzado suave hacia la invitación completa
@@ -253,8 +371,6 @@ export default function App() {
 
       <FloatingControls
         visible={controlsVisible}
-        soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled((prev) => !prev)}
         onReplayEnvelope={handleReplayEnvelope}
       />
 

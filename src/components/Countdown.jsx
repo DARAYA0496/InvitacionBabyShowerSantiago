@@ -18,14 +18,14 @@ const GRID_VARIANTS = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.11,
+      staggerChildren: 0.13,
       delayChildren: 0.08,
     },
   },
 };
 
 const BOX_VARIANTS = {
-  hidden: { opacity: 0, y: 42, rotateX: 42, scale: 0.82 },
+  hidden: { opacity: 0, y: 80, rotateX: 75, scale: 0.62 },
   visible: {
     opacity: 1,
     y: 0,
@@ -33,8 +33,8 @@ const BOX_VARIANTS = {
     scale: 1,
     transition: {
       type: 'spring',
-      stiffness: 140,
-      damping: 14,
+      stiffness: 130,
+      damping: 11,
     },
   },
 };
@@ -45,18 +45,18 @@ function CountdownUnit({ value, label }) {
     <motion.div
       className="countdown-box"
       variants={BOX_VARIANTS}
-      whileHover={{ y: -6, scale: 1.05 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+      whileHover={{ y: -8, scale: 1.07 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 14 }}
     >
       <div className="countdown-num-slot">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={formatted}
             className="countdown-num"
-            initial={{ y: -18, scale: 0.84, opacity: 0, filter: 'blur(3px)' }}
-            animate={{ y: 0, scale: 1, opacity: 1, filter: 'blur(0px)' }}
-            exit={{ y: 18, scale: 0.84, opacity: 0, filter: 'blur(3px)' }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ y: -24, scale: 0.72, rotateX: -40, opacity: 0, filter: 'blur(4px)' }}
+            animate={{ y: 0, scale: 1, rotateX: 0, opacity: 1, filter: 'blur(0px)' }}
+            exit={{ y: 24, scale: 0.72, rotateX: 40, opacity: 0, filter: 'blur(4px)' }}
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
           >
             {formatted}
           </motion.span>
@@ -82,9 +82,9 @@ export default function Countdown({ targetISO }) {
     <section className="inv-section countdown-section" aria-label="Cuenta regresiva">
       <motion.h2
         className="section-heading"
-        initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-        viewport={{ once: true, amount: 0.45 }}
+        initial={{ opacity: 0, y: 32, scale: 0.88, filter: 'blur(8px)' }}
+        whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+        viewport={{ once: false, amount: 0.25 }}
         transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
       >
         Falta muy poco para celebrar
@@ -95,7 +95,7 @@ export default function Countdown({ targetISO }) {
         variants={GRID_VARIANTS}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.35 }}
+        viewport={{ once: false, amount: 0.22 }}
       >
         <CountdownUnit value={timeLeft.days} label="Días" />
         <CountdownUnit value={timeLeft.hours} label="Horas" />

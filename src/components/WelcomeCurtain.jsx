@@ -52,11 +52,13 @@ export default function WelcomeCurtain({ visible, babyName, guest, onEnter }) {
 
             <p className="welcome-eyebrow">
               {guest?.isPersonalized
-                ? `Invitación especial para ${guest.name}`
-                : 'Baby Shower · El Rey León'}
+                ? 'Invitación especial para'
+                : 'Tienes una invitación especial'}
             </p>
 
-            <h1 className="welcome-title">{babyName}</h1>
+            <h1 className="welcome-title">
+              {guest?.isPersonalized ? guest.name : 'Baby Shower'}
+            </h1>
 
             <p className="welcome-subtitle">
               Activa el sonido para disfrutar esta invitación especial

@@ -13,38 +13,36 @@ export default function BlinkingSimba({ src, visible = true }) {
     restDelta: 0.001,
   });
 
-  // Parallax marcado al hacer scroll hacia abajo desde el hero
-  const parallaxY = useTransform(smoothProgress, [0, 1], [0, -48]);
-  const parallaxScale = useTransform(smoothProgress, [0, 1], [1, 0.9]);
+  // Parallax muy pronunciado al hacer scroll hacia abajo y al regresar arriba
+  const parallaxY = useTransform(smoothProgress, [0, 1], [0, -100]);
+  const parallaxScale = useTransform(smoothProgress, [0, 1], [1, 0.78]);
+  const parallaxRotate = useTransform(smoothProgress, [0, 1], [0, 5]);
 
   return (
     <div ref={wrapRef} className="simba-hero-wrap">
-      {/* Difuminado cálido suave con respiración continua alrededor de la figura */}
+      {/* Difuminado cálido con respiración amplia alrededor de la figura */}
       <motion.div
         className="simba-soft-glow"
         aria-hidden="true"
         animate={
           visible
-            ? { scale: [0.92, 1.14, 0.92], opacity: [0.58, 1, 0.58] }
-            : { scale: 0.82, opacity: 0 }
+            ? { scale: [0.84, 1.28, 0.84], opacity: [0.4, 1, 0.4] }
+            : { scale: 0.74, opacity: 0 }
         }
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
       />
 
       <motion.div
         className="simba-figure-crop"
-        style={{ y: parallaxY, scale: parallaxScale }}
-        initial={{ opacity: 0, scale: 0.78, y: 34 }}
-        animate={
-          visible
-            ? { opacity: 1, scale: 1, y: 0 }
-            : { opacity: 0, scale: 0.78, y: 34 }
-        }
+        style={{ y: parallaxY, scale: parallaxScale, rotate: parallaxRotate }}
+        initial={{ opacity: 0, scale: 0.58, y: 68, rotate: -6 }}
+        whileInView={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+        viewport={{ once: false, amount: 0.2 }}
         transition={{
           type: 'spring',
-          stiffness: 110,
-          damping: 14,
-          delay: 0.14,
+          stiffness: 120,
+          damping: 11,
+          delay: 0.08,
         }}
       >
         <div className="simba-canvas-lock">

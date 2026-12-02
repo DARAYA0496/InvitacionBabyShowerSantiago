@@ -32,8 +32,7 @@ export const GUEST_LIST = {
   "familia-ruiz-martinez": {
     name: "Familia Ruiz Martinez",
     passes: 2,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "familia-gonzalez-ruiz": {
     name: "Familia Gonzalez Ruiz",
@@ -50,8 +49,7 @@ export const GUEST_LIST = {
   "familia-ruiz-romero": {
     name: "Familia Ruiz Romero",
     passes: 3,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "valeria-obando": {
     name: "Valeria Obando",
@@ -62,8 +60,7 @@ export const GUEST_LIST = {
   "familia-nurinda": {
     name: "Familia Ñurinda",
     passes: 3,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "familia-mayorquin": {
     name: "Familia Mayorquin",
@@ -74,8 +71,7 @@ export const GUEST_LIST = {
   "familia-lopez-martinez": {
     name: "Familia Lopez Martinez",
     passes: 2,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "familia-araya-araya": {
     name: "Familia Araya Araya",
@@ -86,8 +82,7 @@ export const GUEST_LIST = {
   "familia-chavez-araya": {
     name: "Familia Chavez Araya",
     passes: 2,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "familia-hernandez-chavez": {
     name: "Familia Hernandez Chavez",
@@ -98,8 +93,7 @@ export const GUEST_LIST = {
   "familia-amador-chavez": {
     name: "Familia Amador Chavez",
     passes: 2,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "familia-vallejos-araya": {
     name: "Familia Vallejos Araya",
@@ -110,8 +104,7 @@ export const GUEST_LIST = {
   "familia-araya-alvarez": {
     name: "Familia Araya Alvarez",
     passes: 4,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "familia-cervantes-carrillo": {
     name: "Familia Cervantes Carrillo",
@@ -168,8 +161,7 @@ export const GUEST_LIST = {
   "gilberth-soto": {
     name: "Gilberth Soto",
     passes: 2,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "andy-rodriguez": {
     name: "Andy Rodriguez",
@@ -186,8 +178,7 @@ export const GUEST_LIST = {
   "familia-saenz-quiros": {
     name: "Familia Saenz Quirós",
     passes: 2,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "ronald-jimenez": {
     name: "Ronald Jimenez",
@@ -204,8 +195,7 @@ export const GUEST_LIST = {
   "maripaz-tenorio": {
     name: "Maripaz Tenorio",
     passes: 2,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "bryan-cerdas": {
     name: "Bryan Cerdas",
@@ -221,8 +211,7 @@ export const GUEST_LIST = {
   "fulvio-villalobos": {
     name: "Fulvio Villalobos",
     passes: 2,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "thamara-alvarado": {
     name: "Thamara Alvarado",
@@ -233,8 +222,7 @@ export const GUEST_LIST = {
   "cesar-segura": {
     name: "César Segura",
     passes: 3,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
   "marco-ruiz": {
     name: "Marco Ruiz",
@@ -275,7 +263,6 @@ export const GUEST_LIST = {
   "pablo-cordero": {
     name: "Pablo Cordero",
     passes: 2,
-    message:
-      "Nos llena de ilusión compartir este día tan especial con ustedes.",
+    message: "",
   },
 };
