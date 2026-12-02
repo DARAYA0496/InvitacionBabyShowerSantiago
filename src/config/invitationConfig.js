@@ -32,7 +32,8 @@ export const GUEST_LIST = {
   "familia-ruiz-martinez": {
     name: "Familia Ruiz Martinez",
     passes: 2,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "familia-gonzalez-ruiz": {
     name: "Familia Gonzalez Ruiz",
@@ -44,12 +45,13 @@ export const GUEST_LIST = {
     name: "Eduardo Ruiz",
     passes: 1,
     message:
-      "Nos encantaría contar con tu presencia en este momento tan especial.",
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "familia-ruiz-romero": {
     name: "Familia Ruiz Romero",
     passes: 3,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "valeria-obando": {
     name: "Valeria Obando",
@@ -60,7 +62,8 @@ export const GUEST_LIST = {
   "familia-nurinda": {
     name: "Familia Ñurinda",
     passes: 3,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "familia-mayorquin": {
     name: "Familia Mayorquin",
@@ -71,7 +74,8 @@ export const GUEST_LIST = {
   "familia-lopez-martinez": {
     name: "Familia Lopez Martinez",
     passes: 2,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "familia-araya-araya": {
     name: "Familia Araya Araya",
@@ -82,7 +86,8 @@ export const GUEST_LIST = {
   "familia-chavez-araya": {
     name: "Familia Chavez Araya",
     passes: 2,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "familia-hernandez-chavez": {
     name: "Familia Hernandez Chavez",
@@ -93,7 +98,8 @@ export const GUEST_LIST = {
   "familia-amador-chavez": {
     name: "Familia Amador Chavez",
     passes: 2,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "familia-vallejos-araya": {
     name: "Familia Vallejos Araya",
@@ -104,7 +110,8 @@ export const GUEST_LIST = {
   "familia-araya-alvarez": {
     name: "Familia Araya Alvarez",
     passes: 4,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "familia-cervantes-carrillo": {
     name: "Familia Cervantes Carrillo",
@@ -122,12 +129,13 @@ export const GUEST_LIST = {
     name: "Luis Dávila",
     passes: 1,
     message:
-      "Nos encantaría contar con tu presencia en este momento tan especial.",
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "xinia-moya": {
     name: "Xinia Moya",
     passes: 1,
-    message: "Nos llena de ilusión compartir este día tan especial contigo.",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "rosy-lopez": {
     name: "Rosy Lopez",
@@ -139,12 +147,13 @@ export const GUEST_LIST = {
     name: "Sara",
     passes: 1,
     message:
-      "Nos encantaría contar con tu presencia en este momento tan especial.",
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   lupe: {
     name: "Lupe",
     passes: 1,
-    message: "Nos llena de ilusión compartir este día tan especial contigo.",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "jose-daniel-fonseca": {
     name: "Jose Daniel Fonseca",
@@ -156,12 +165,13 @@ export const GUEST_LIST = {
     name: "Edwin Castro",
     passes: 1,
     message:
-      "Nos encantaría contar con tu presencia en este momento tan especial.",
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "gilberth-soto": {
     name: "Gilberth Soto",
     passes: 2,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "andy-rodriguez": {
     name: "Andy Rodriguez",
@@ -173,12 +183,13 @@ export const GUEST_LIST = {
     name: "Carlos Parra",
     passes: 1,
     message:
-      "Nos encantaría contar con tu presencia en este momento tan especial.",
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "familia-saenz-quiros": {
     name: "Familia Saenz Quirós",
     passes: 2,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "ronald-jimenez": {
     name: "Ronald Jimenez",
@@ -190,12 +201,13 @@ export const GUEST_LIST = {
     name: "Antonio Benavides",
     passes: 1,
     message:
-      "Nos encantaría contar con tu presencia en este momento tan especial.",
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "maripaz-tenorio": {
     name: "Maripaz Tenorio",
     passes: 2,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "bryan-cerdas": {
     name: "Bryan Cerdas",
@@ -206,12 +218,14 @@ export const GUEST_LIST = {
   "kerlin-carranza": {
     name: "Kerlin Carranza",
     passes: 1,
-    message: "Nos llena de ilusión compartir este día tan especial contigo.",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "fulvio-villalobos": {
     name: "Fulvio Villalobos",
     passes: 2,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "thamara-alvarado": {
     name: "Thamara Alvarado",
@@ -222,7 +236,8 @@ export const GUEST_LIST = {
   "cesar-segura": {
     name: "César Segura",
     passes: 3,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "marco-ruiz": {
     name: "Marco Ruiz",
@@ -234,7 +249,7 @@ export const GUEST_LIST = {
     name: "Eduardo Ramirez",
     passes: 1,
     message:
-      "Nos encantaría contar con tu presencia en este momento tan especial.",
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "carlos-salazar": {
     name: "Carlos Salazar",
@@ -246,7 +261,7 @@ export const GUEST_LIST = {
     name: "Carlos López",
     passes: 1,
     message:
-      "Nos encantaría contar con tu presencia en este momento tan especial.",
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "don-mario-guerra": {
     name: "Don Mario Guerra",
@@ -258,11 +273,12 @@ export const GUEST_LIST = {
     name: "Moises Perez",
     passes: 1,
     message:
-      "Nos encantaría contar con tu presencia en este momento tan especial.",
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
   "pablo-cordero": {
     name: "Pablo Cordero",
     passes: 2,
-    message: "",
+    message:
+      "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
 };
