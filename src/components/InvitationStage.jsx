@@ -363,7 +363,7 @@ function InvitationTopContent({ config, guest, visible }) {
   );
 }
 
-function InvitationBottomContent({ config }) {
+function InvitationBottomContent({ config, onGoToConfirmation }) {
   const footerRef = useRef(null);
 
   // Parallax de despedida para Simba, Timón y Pumba
@@ -388,6 +388,50 @@ function InvitationBottomContent({ config }) {
 
       {/* DETALLES DEL EVENTO */}
       <EventDetails config={config} />
+
+      {/* ACCESO A LA PÁGINA DE CONFIRMACIÓN Y LISTA DE REGALOS */}
+      {onGoToConfirmation && (
+        <motion.section
+          className="inv-rsvp-cta-section"
+          aria-label="Confirmar asistencia y lista de regalos"
+          initial={{ opacity: 0, y: 28, scale: 0.94 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: false, amount: 0.25 }}
+          transition={{ duration: 0.7, ease: SILK_EASE }}
+        >
+          <div className="inv-rsvp-cta-card">
+            <p className="inv-kicker">Tu presencia es muy importante</p>
+            <h2 className="section-heading">Confirmación y Regalos</h2>
+            <p className="inv-rsvp-cta-text">
+              Confirma tu asistencia y descubre nuestras listas de regalos para
+              la llegada de {config.babyName}.
+            </p>
+            <motion.button
+              type="button"
+              className="btn btn-sun"
+              onClick={onGoToConfirmation}
+              whileHover={{ scale: 1.04, y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 320, damping: 18 }}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Confirmar asistencia y ver regalos
+            </motion.button>
+          </div>
+        </motion.section>
+      )}
 
       {/* IMAGEN 3 + PIE DE INVITACIÓN: HAKUNA MATATA (PARALLAX DE DESPEDIDA) */}
       <footer ref={footerRef} className="inv-footer">
@@ -432,6 +476,7 @@ export default function InvitationStage({
   guest,
   visible,
   preloadTrigger = false,
+  onGoToConfirmation,
 }) {
   return (
     <main
@@ -494,7 +539,12 @@ export default function InvitationStage({
               preloadTrigger={preloadTrigger}
             />
 
-            {visible && <InvitationBottomContent config={config} />}
+            {visible && (
+              <InvitationBottomContent
+                config={config}
+                onGoToConfirmation={onGoToConfirmation}
+              />
+            )}
           </div>
         </article>
       </div>

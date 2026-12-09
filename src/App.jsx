@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
 import { INVITATION_CONFIG } from './config/invitationConfig';
-import { getGuestFromUrl } from './utils/guestFromUrl';
+import {
+  buildPageUrl,
+  getGuestFromUrl,
+  isConfirmationRoute,
+} from './utils/guestFromUrl';
 import { playGentleChime } from './utils/sound';
 import JungleBackdrop from './components/JungleBackdrop';
 import SavannahParticles from './components/SavannahParticles';
@@ -9,6 +13,7 @@ import FloatingControls from './components/FloatingControls';
 import WelcomeCurtain from './components/WelcomeCurtain';
 import EnvelopeStage from './components/EnvelopeStage';
 import InvitationStage from './components/InvitationStage';
+import ConfirmationPage from './components/ConfirmationPage';
 
 const INITIAL_ENVELOPE_STATE = {
   isOpening: false,
@@ -21,7 +26,31 @@ const INITIAL_ENVELOPE_STATE = {
 };
 
 export default function App() {
-  const guest = useMemo(() => getGuestFromUrl(), []);
+  const [locationState, setLocationState] = useState(() => ({
+    pathname: window.location.pathname,
+    search: window.location.search,
+  }));
+
+  const isConfirmPage = useMemo(
+    () => isConfirmationRoute(locationState.pathname, locationState.search),
+    [locationState]
+  );
+
+  const guest = useMemo(
+    () => getGuestFromUrl(locationState.pathname, locationState.search),
+    [locationState]
+  );
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setLocationState({
+        pathname: window.location.pathname,
+        search: window.location.search,
+      });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const [hasEntered, setHasEntered] = useState(false);
   const [envelopeState, setEnvelopeState] = useState(INITIAL_ENVELOPE_STATE);
@@ -59,14 +88,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const base = `Baby Shower de ${INVITATION_CONFIG.babyName} · El Rey León`;
+    const base = isConfirmPage
+      ? `Confirmar asistencia · Baby Shower de ${INVITATION_CONFIG.babyName}`
+      : `Baby Shower de ${INVITATION_CONFIG.babyName} · El Rey León`;
     document.title = guest.isPersonalized ? `${guest.name} · ${base}` : base;
-  }, [guest]);
+  }, [guest, isConfirmPage]);
 
   useEffect(() => {
-    document.body.classList.toggle('locked', !invitationVisible);
+    document.body.classList.toggle('locked', !isConfirmPage && !invitationVisible);
     return () => document.body.classList.remove('locked');
-  }, [invitationVisible]);
+  }, [invitationVisible, isConfirmPage]);
 
   const cancelAudioFade = useCallback(() => {
     if (audioFadeRafRef.current) {
@@ -264,7 +295,7 @@ export default function App() {
 
   // Reproducir "Ciclo sin fin" automáticamente al pasar la cortina inicial mientras el sobre está cerrado
   useEffect(() => {
-    if (!soundEnabled) {
+    if (isConfirmPage || !soundEnabled) {
       stopEnvelopeAudio(250);
       return undefined;
     }
@@ -274,6 +305,7 @@ export default function App() {
     }
     return undefined;
   }, [
+    isConfirmPage,
     hasEntered,
     envelopeState.isOpening,
     invitationVisible,
@@ -356,6 +388,54 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [clearTimers]);
 
+  const handleGoToConfirmation = useCallback(() => {
+    stopEnvelopeAudio(300);
+    const nextUrl = buildPageUrl('confirm', window.location.pathname, window.location.search);
+    window.history.pushState({}, '', nextUrl);
+    setLocationState({
+      pathname: window.location.pathname,
+      search: window.location.search,
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [stopEnvelopeAudio]);
+
+  const handleGoToInvitation = useCallback(() => {
+    const nextUrl = buildPageUrl('invitation', window.location.pathname, window.location.search);
+    window.history.pushState({}, '', nextUrl);
+    setLocationState({
+      pathname: window.location.pathname,
+      search: window.location.search,
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  const handleConfirmSuccess = useCallback(() => {
+    playGentleChime(soundEnabled);
+    setBurstCount((c) => c + 1);
+  }, [soundEnabled]);
+
+  if (isConfirmPage) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <motion.div
+          className="solar-scroll-progress"
+          style={{ scaleX: smoothScrollProgress }}
+          aria-hidden="true"
+        />
+
+        <JungleBackdrop active />
+        <SavannahParticles burstCount={burstCount} />
+
+        <ConfirmationPage
+          config={INVITATION_CONFIG}
+          guest={guest}
+          onGoToInvitation={handleGoToInvitation}
+          onConfirmSuccess={handleConfirmSuccess}
+        />
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       {invitationVisible && (
@@ -372,6 +452,7 @@ export default function App() {
       <FloatingControls
         visible={controlsVisible}
         onReplayEnvelope={handleReplayEnvelope}
+        onGoToConfirmation={handleGoToConfirmation}
       />
 
       <audio
@@ -404,6 +485,7 @@ export default function App() {
         guest={guest}
         visible={invitationVisible}
         preloadTrigger={hasEntered}
+        onGoToConfirmation={handleGoToConfirmation}
       />
     </MotionConfig>
   );

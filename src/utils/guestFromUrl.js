@@ -1,10 +1,71 @@
 import { GUEST_LIST } from '../config/invitationConfig';
 
+const CONFIRMATION_ROUTE_SEGMENTS = new Set(['confirmar', 'confirmacion', 'rsvp']);
+
 function normalizeSlug(raw) {
   return decodeURIComponent(raw)
     .trim()
     .toLowerCase()
     .replace(/^\/+|\/+$/g, '');
+}
+
+/**
+ * Determina si la URL actual corresponde a la página de confirmación.
+ * Soporta /confirmar, /confirmar/<slug>, /confirmacion, /confirmacion/<slug>, /rsvp o ?vista=confirmar.
+ */
+export function isConfirmationRoute(
+  pathname = window.location.pathname,
+  search = window.location.search
+) {
+  const params = new URLSearchParams(search);
+  const view = (params.get('vista') || params.get('page') || '').trim().toLowerCase();
+  if (CONFIRMATION_ROUTE_SEGMENTS.has(view)) {
+    return true;
+  }
+
+  const normalized = normalizeSlug(pathname);
+  if (!normalized) return false;
+
+  const [firstSegment] = normalized.split('/');
+  return CONFIRMATION_ROUTE_SEGMENTS.has(firstSegment);
+}
+
+/**
+ * Extrae únicamente el slug del invitado a partir del pathname, ignorando prefijos de ruta como /confirmar.
+ */
+function extractGuestPathSlug(pathname) {
+  const normalized = normalizeSlug(pathname);
+  if (!normalized) return '';
+
+  const segments = normalized.split('/').filter(Boolean);
+  if (segments.length === 0) return '';
+
+  if (CONFIRMATION_ROUTE_SEGMENTS.has(segments[0])) {
+    return segments.slice(1).join('/');
+  }
+
+  return segments.join('/');
+}
+
+/**
+ * Construye la URL para navegar entre la invitación y la confirmación preservando el invitado actual.
+ */
+export function buildPageUrl(targetPage, pathname = window.location.pathname, search = window.location.search) {
+  const guestSlug = extractGuestPathSlug(pathname);
+  const params = new URLSearchParams(search);
+  params.delete('vista');
+  params.delete('page');
+
+  const query = params.toString();
+  const suffix = query ? `?${query}` : '';
+
+  if (targetPage === 'confirm') {
+    const base = guestSlug ? `/confirmar/${encodeURIComponent(guestSlug)}` : '/confirmar';
+    return `${base}${suffix}`;
+  }
+
+  const base = guestSlug ? `/${encodeURIComponent(guestSlug)}` : '/';
+  return `${base}${suffix}`;
 }
 
 function parsePasses(value) {
@@ -22,9 +83,12 @@ function parsePasses(value) {
  *  3. Parámetros directos en query: ?invitado=Ana%20Sofía&pases=2&mensaje=...
  *     (también acepta ?para=, ?nombre=, ?guest=, ?passes=)
  */
-export function getGuestFromUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const pathSlug = normalizeSlug(window.location.pathname);
+export function getGuestFromUrl(
+  pathname = window.location.pathname,
+  search = window.location.search
+) {
+  const params = new URLSearchParams(search);
+  const pathSlug = extractGuestPathSlug(pathname);
 
   const idParam = params.get('id') || params.get('codigo') || '';
   const querySlug = idParam ? normalizeSlug(idParam) : '';

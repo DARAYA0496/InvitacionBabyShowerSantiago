@@ -18,7 +18,43 @@ export const INVITATION_CONFIG = {
     hero: "/assets/rey-leon-transparent.png",
     presentation: "/assets/presentacion-leon-transparent.png",
     hakunaMatata: "/assets/timon-pumba-transparent.png",
+    confirmationHero: "/assets/rey leon confirmacion2.jpg",
   },
+  rsvp: {
+    deadlineDisplay: "29 de diciembre del 2026",
+    // Número de WhatsApp de Katherine (con código de país sin +, espacios ni guiones).
+    whatsappNumber: "50670396254",
+    // Opcional: URL de webhook (Google Apps Script, Formspree, etc.) para guardar confirmaciones automáticamente.
+    webhookUrl: "",
+  },
+  giftRegistries: [
+    {
+      id: "siman",
+      title: "Lista de SIMAN",
+      badge: "Mesa de regalos",
+      codeLabel: "Código del evento (tienda física):",
+      code: "50010016",
+      codeNote: "Solo necesario al comprar en tienda física; en línea no se requiere.",
+      url: "https://simangiftregistry.web.app/table/50010016",
+      buttonLabel: "Ver lista en SIMAN",
+      locationsUrl: "https://cr.siman.com/sucursales",
+      locationsLabel: "Ver sucursales",
+      icon: "gift",
+    },
+    {
+      id: "bebe-mundo",
+      title: "Lista de Bebé Mundo",
+      badge: "Mesa de regalos",
+      codeLabel: "Código de lista (tienda física):",
+      code: "kaze52",
+      codeNote: "Solo necesario al comprar en tienda física; en línea no se requiere.",
+      url: "https://www.bebemundo.co.cr/giftlist/details/kaze52",
+      buttonLabel: "Ver lista en Bebé Mundo",
+      locationsUrl: "https://www.bebemundo.co.cr/locales",
+      locationsLabel: "Ver sucursales",
+      icon: "store",
+    },
+  ],
 };
 
 /**

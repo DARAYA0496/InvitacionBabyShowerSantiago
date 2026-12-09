@@ -1,10 +1,39 @@
-export default function FloatingControls({ visible, onReplayEnvelope }) {
+export default function FloatingControls({
+  visible,
+  onReplayEnvelope,
+  onGoToConfirmation,
+}) {
   return (
     <div
       className={`floating-controls ${visible ? 'visible' : ''}`}
       id="floating-controls"
       aria-hidden={!visible}
     >
+      {onGoToConfirmation && (
+        <button
+          type="button"
+          className="pill-btn"
+          id="go-confirm-btn"
+          title="Confirmar asistencia y ver lista de regalos"
+          onClick={onGoToConfirmation}
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span>Confirmar</span>
+        </button>
+      )}
+
       <button
         type="button"
         className="pill-btn"
