@@ -18,29 +18,29 @@ function getStorageKey(guest) {
 
 function buildConfirmationMessage(form, config) {
   const lines = [
-    `¡Hola ${config.parentsName}! 🦁👑`,
+    `¡Hola ${config.parentsName}!`,
     `Confirmación para el Baby Shower de ${config.babyName}:`,
     '',
   ];
 
   if (form.fullName && form.fullName.trim()) {
-    lines.push(`• Invitado(s): ${form.fullName.trim()}`);
+    lines.push(`- Invitado(s): ${form.fullName.trim()}`);
   }
 
   lines.push(
-    `• Asistencia: ${
-      form.attendance === 'yes' ? '¡Sí, asistiremos! 🎉' : 'No podremos asistir 💛'
+    `- Asistencia: ${
+      form.attendance === 'yes' ? '¡Sí, asistiremos!' : 'No podremos asistir'
     }`
   );
 
   if (form.attendance === 'yes') {
     if (form.assignedPasses >= 2 && form.fewerPasses) {
       lines.push(
-        `• Campos confirmados: ${form.attendees} de ${form.assignedPasses} campos asignados (ocuparemos menos campos)`
+        `- Campos confirmados: ${form.attendees} de ${form.assignedPasses} campos asignados (ocuparemos menos campos)`
       );
     } else {
       lines.push(
-        `• Campos confirmados: ${form.attendees} ${
+        `- Campos confirmados: ${form.attendees} ${
           form.attendees === 1 ? 'campo asignado' : 'campos asignados'
         }`
       );
@@ -54,8 +54,8 @@ function buildWhatsAppUrl(message, whatsappNumber) {
   const cleanNumber = (whatsappNumber || '').replace(/[^\d]/g, '');
   const encoded = encodeURIComponent(message);
   return cleanNumber
-    ? `https://wa.me/${cleanNumber}?text=${encoded}`
-    : `https://wa.me/?text=${encoded}`;
+    ? `https://api.whatsapp.com/send?phone=${cleanNumber}&text=${encoded}`
+    : `https://api.whatsapp.com/send?text=${encoded}`;
 }
 
 function RegistryIcon({ type }) {
