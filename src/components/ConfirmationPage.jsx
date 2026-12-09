@@ -826,6 +826,17 @@ export default function ConfirmationPage({
                         </div>
                       </motion.dl>
 
+                      <motion.p
+                        className="rsvp-whatsapp-notice"
+                        initial={{ opacity: 0, y: 16, scale: 0.94 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ ...BOUNCY_SPRING, delay: 0.38 }}
+                      >
+                        <strong>¡Muy importante!</strong> Por favor envía el mensaje por
+                        WhatsApp presionando el botón de abajo para tomar en cuenta tu
+                        confirmación.
+                      </motion.p>
+
                       <div className="rsvp-success-actions">
                         <motion.a
                           className="btn btn-sun btn-solar-pulse"
@@ -851,17 +862,6 @@ export default function ConfirmationPage({
                           </svg>
                           Enviar por WhatsApp
                         </motion.a>
-
-                        <motion.button
-                          type="button"
-                          className="btn btn-amber-outline"
-                          onClick={() => copyText(confirmationMessage, 'copy-rsvp')}
-                          whileHover={{ scale: 1.1, y: -4 }}
-                          whileTap={{ scale: 0.9 }}
-                          transition={SNAPPY_SPRING}
-                        >
-                          {feedbackId === 'copy-rsvp' ? '¡Resumen copiado!' : 'Copiar resumen'}
-                        </motion.button>
                       </div>
 
                       <motion.button
