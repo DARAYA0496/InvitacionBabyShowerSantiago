@@ -34,7 +34,8 @@ export const INVITATION_CONFIG = {
       badge: "Mesa de regalos",
       codeLabel: "Código del evento (tienda física):",
       code: "50010016",
-      codeNote: "Solo necesario al comprar en tienda física; en línea no se requiere.",
+      codeNote:
+        "Solo necesario al comprar en tienda física; en línea no se requiere.",
       url: "https://simangiftregistry.web.app/table/50010016",
       buttonLabel: "Ver lista en SIMAN",
       locationsUrl: "https://cr.siman.com/sucursales",
@@ -47,7 +48,8 @@ export const INVITATION_CONFIG = {
       badge: "Mesa de regalos",
       codeLabel: "Código de lista (tienda física):",
       code: "kaze52",
-      codeNote: "Solo necesario al comprar en tienda física; en línea no se requiere.",
+      codeNote:
+        "Solo necesario al comprar en tienda física; en línea no se requiere.",
       url: "https://www.bebemundo.co.cr/giftlist/details/kaze52",
       buttonLabel: "Ver lista en Bebé Mundo",
       locationsUrl: "https://www.bebemundo.co.cr/locales",
@@ -313,7 +315,7 @@ export const GUEST_LIST = {
   },
   "pablo-cordero": {
     name: "Pablo Cordero",
-    passes: 2,
+    passes: 3,
     message:
       "Será una alegría enorme celebrar juntos la llegada de nuestro pequeño rey.",
   },
